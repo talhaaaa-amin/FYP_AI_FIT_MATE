@@ -19,13 +19,13 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: darkMode,
-      home: const MainScreen(),
+      home: const GettingStarted2(),
     );
   }
 }
 
 
-
+//
 //
 // class HomePageSwipe extends StatefulWidget {
 //   const HomePageSwipe({super.key});
@@ -33,7 +33,7 @@ class MyApp extends StatelessWidget {
 //   @override
 //   State<HomePageSwipe> createState() => _HomePageSwipeState();
 // }
-
+//
 // class _HomePageSwipeState extends State<HomePageSwipe> {
 //   final PageController _pageController = PageController();
 //

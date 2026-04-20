@@ -124,7 +124,11 @@ class GettingStarted extends StatelessWidget {
                   width: double.infinity,
                   height: 56,
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () { Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(builder: (context) => GettingStarted()),
+                          (route) => false,
+                    );},
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Color(0xFFCDFF00),
                       foregroundColor: Colors.black,
@@ -146,7 +150,11 @@ class GettingStarted extends StatelessWidget {
                 // Already have account
                 Center(
                   child: TextButton(
-                    onPressed: () {},
+                    onPressed: () { Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(builder: (context) => GettingStarted()),
+                          (route) => false,
+                    );},
                     child: Text(
                       "I already have an account",
                       style: TextStyle(

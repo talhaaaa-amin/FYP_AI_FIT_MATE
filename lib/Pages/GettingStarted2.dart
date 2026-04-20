@@ -1,4 +1,6 @@
 import 'package:ai_fitmate/Pages/GettingStarted.dart';
+import 'package:ai_fitmate/Pages/Login.dart';
+import 'package:ai_fitmate/Pages/SignUp.dart';
 import 'package:flutter/material.dart';
 
 class GettingStarted2 extends StatelessWidget {
@@ -162,7 +164,7 @@ class GettingStarted2 extends StatelessWidget {
                       child: ElevatedButton(
                         onPressed: () { Navigator.pushAndRemoveUntil(
                           context,
-                          MaterialPageRoute(builder: (context) => GettingStarted()),
+                          MaterialPageRoute(builder: (context) => SignUp()),
                               (route) => false,
                         );},
                         style: ElevatedButton.styleFrom(
@@ -187,7 +189,7 @@ class GettingStarted2 extends StatelessWidget {
                     TextButton(
                       onPressed: () { Navigator.pushAndRemoveUntil(
                         context,
-                        MaterialPageRoute(builder: (context) => GettingStarted()),
+                        MaterialPageRoute(builder: (context) => Login()),
                             (route) => false,
                       );},
                       style: TextButton.styleFrom(
