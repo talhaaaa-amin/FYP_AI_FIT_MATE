@@ -4,7 +4,7 @@ import 'package:camera/camera.dart';
 class CameraScreen extends StatefulWidget {
   final String workoutName;
 
-  const CameraScreen({Key? key, required this.workoutName}) : super(key: key);
+  const CameraScreen({super.key, required this.workoutName});
 
   @override
   State<CameraScreen> createState() => _CameraScreenState();

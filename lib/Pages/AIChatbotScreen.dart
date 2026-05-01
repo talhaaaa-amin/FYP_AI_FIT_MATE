@@ -6,7 +6,7 @@ import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 class AIChatbotScreen extends StatefulWidget {
   final String? initialMessage;
 
-  const AIChatbotScreen({Key? key, this.initialMessage}) : super(key: key);
+  const AIChatbotScreen({super.key, this.initialMessage});
 
   @override
   State<AIChatbotScreen> createState() => AIChatbotScreenState();
@@ -24,7 +24,7 @@ class AIChatbotScreenState extends State<AIChatbotScreen> {
     super.initState();
     // Add welcome message
     _messages.add(ChatMessage(
-      text: "Good morning! Based on your 7-day streak and tight hamstrings from yesterday's run, I suggest a 25-min recovery session. Want me to queue it?",
+      text: "Good morning! I am trained By Muhammad Saaad Yahya. Based on your 7-day streak and tight hamstrings from yesterday's run, I suggest a 25-min recovery session. Want me to queue it?",
       isUser: false,
       timestamp: DateTime.now(),
       isPersonalized: true,

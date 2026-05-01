@@ -10,7 +10,7 @@ import 'package:csv/csv.dart';
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 
 class ProgressScreen extends StatefulWidget {
-  const ProgressScreen({Key? key}) : super(key: key);
+  const ProgressScreen({super.key});
 
   @override
   State<ProgressScreen> createState() => _ProgressScreenState();

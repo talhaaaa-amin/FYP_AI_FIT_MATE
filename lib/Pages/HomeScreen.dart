@@ -8,7 +8,7 @@ import 'CameraScreen.dart';
 class HomeScreen extends StatefulWidget {
   final TabController tabController;
 
-  const HomeScreen({Key? key, required this.tabController}) : super(key: key);
+  const HomeScreen({super.key, required this.tabController});
 
   @override
   State<HomeScreen> createState() => _HomeScreen();
@@ -553,7 +553,7 @@ class _HomeScreen extends State<HomeScreen> {
               height: height,
             ),
           );
-        }).toList(),
+        }),
       ],
     );
   }
