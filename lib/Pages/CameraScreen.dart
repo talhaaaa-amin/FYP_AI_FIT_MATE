@@ -49,13 +49,15 @@ class _CameraScreenState extends State<CameraScreen> {
     } catch (e) {
       print('Error initializing camera: $e');
       if (mounted) {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(
             content: Text('Camera permission required. Please enable in settings.'),
             backgroundColor: Colors.red,
           ),
         );
+        if (Navigator.of(context).canPop()) {
+          Navigator.pop(context);
+        }
       }
     }
   }
@@ -67,7 +69,7 @@ class _CameraScreenState extends State<CameraScreen> {
   }
 
   void _toggleCamera() async {
-    if (_cameras == null || _cameras!.length < 2) return;
+    if (_controller == null || _cameras == null || _cameras!.length < 2) return;
 
     final currentCamera = _controller!.description;
     final newCamera = _cameras!.firstWhere(
@@ -97,183 +99,198 @@ class _CameraScreenState extends State<CameraScreen> {
 
     return Scaffold(
       backgroundColor: Colors.black,
-      body: SafeArea(
-        child: _isInitialized
-            ? Stack(
-                children: [
-                  // Camera Preview
-                  Positioned.fill(
-                    child: CameraPreview(_controller!),
+      body: _isInitialized && _controller != null
+          ? Stack(
+              children: [
+                // Camera Preview
+                Positioned.fill(
+                  child: FittedBox(
+                    fit: BoxFit.cover,
+                    child: SizedBox(
+                      width: 100,
+                      height: 100 / _controller!.value.aspectRatio,
+                      child: CameraPreview(_controller!),
+                    ),
                   ),
+                ),
 
-                  // Top bar with workout name and close button
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: Container(
-                      padding: EdgeInsets.all(width * 0.04),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.black.withValues(alpha: 0.7),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                widget.workoutName,
-                                style: TextStyle(
-                                  fontSize: width * 0.05,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              SizedBox(height: height * 0.005),
-                              Row(
-                                children: [
-                                  Container(
-                                    width: width * 0.025,
-                                    height: width * 0.025,
-                                    decoration: BoxDecoration(
-                                      color: Colors.red,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  SizedBox(width: width * 0.02),
-                                  Text(
-                                    _isRecording ? 'Recording' : 'Ready',
-                                    style: TextStyle(
-                                      fontSize: width * 0.035,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                          IconButton(
-                            icon: Icon(
-                              Icons.close,
-                              color: Colors.white,
-                              size: width * 0.08,
-                            ),
-                            onPressed: () => Navigator.pop(context),
-                          ),
+                // Top bar with workout name and close button
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.black.withValues(alpha: 0.7),
+                          Colors.transparent,
                         ],
                       ),
                     ),
-                  ),
-
-                  // Bottom controls
-                  Positioned(
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    child: Container(
-                      padding: EdgeInsets.all(width * 0.05),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
-                          colors: [
-                            Colors.black.withValues(alpha: 0.8),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          // Flip Camera Button
-                          if (_cameras != null && _cameras!.length > 1)
+                    child: SafeArea(
+                      bottom: false,
+                      child: Padding(
+                        padding: EdgeInsets.all(width * 0.04),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  widget.workoutName,
+                                  style: TextStyle(
+                                    fontSize: width * 0.05,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                SizedBox(height: height * 0.005),
+                                Row(
+                                  children: [
+                                    Container(
+                                      width: width * 0.025,
+                                      height: width * 0.025,
+                                      decoration: BoxDecoration(
+                                        color: Colors.red,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                    SizedBox(width: width * 0.02),
+                                    Text(
+                                      _isRecording ? 'Recording' : 'Ready',
+                                      style: TextStyle(
+                                        fontSize: width * 0.035,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                             IconButton(
                               icon: Icon(
-                                Icons.flip_camera_ios,
+                                Icons.close,
                                 color: Colors.white,
                                 size: width * 0.08,
                               ),
-                              onPressed: _toggleCamera,
-                            )
-                          else
-                            SizedBox(width: width * 0.08),
+                              onPressed: () => Navigator.pop(context),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
 
-                          // Start/Stop Recording Button
-                          GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                _isRecording = !_isRecording;
-                              });
-                            },
-                            child: Container(
-                              width: width * 0.18,
-                              height: width * 0.18,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
+                // Bottom controls
+                Positioned(
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.bottomCenter,
+                        end: Alignment.topCenter,
+                        colors: [
+                          Colors.black.withValues(alpha: 0.8),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
+                    child: SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: EdgeInsets.all(width * 0.05),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            // Flip Camera Button
+                            if (_cameras != null && _cameras!.length > 1)
+                              IconButton(
+                                icon: Icon(
+                                  Icons.flip_camera_ios,
                                   color: Colors.white,
-                                  width: 4,
+                                  size: width * 0.08,
                                 ),
-                              ),
-                              child: Center(
-                                child: Container(
-                                  width: width * 0.14,
-                                  height: width * 0.14,
-                                  decoration: BoxDecoration(
-                                    color: _isRecording ? Colors.red : const Color(0xFFCDFF00),
-                                    shape: _isRecording ? BoxShape.rectangle : BoxShape.circle,
-                                    borderRadius: _isRecording ? BorderRadius.circular(8) : null,
+                                onPressed: _toggleCamera,
+                              )
+                            else
+                              SizedBox(width: width * 0.08),
+
+                            // Start/Stop Recording Button
+                            GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  _isRecording = !_isRecording;
+                                });
+                              },
+                              child: Container(
+                                width: width * 0.18,
+                                height: width * 0.18,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 4,
+                                  ),
+                                ),
+                                child: Center(
+                                  child: Container(
+                                    width: width * 0.14,
+                                    height: width * 0.14,
+                                    decoration: BoxDecoration(
+                                      color: _isRecording ? Colors.red : const Color(0xFFCDFF00),
+                                      shape: _isRecording ? BoxShape.rectangle : BoxShape.circle,
+                                      borderRadius: _isRecording ? BorderRadius.circular(8) : null,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
 
-                          // Placeholder for symmetry
-                          SizedBox(width: width * 0.08),
-                        ],
+                            // Placeholder for symmetry
+                            SizedBox(width: width * 0.08),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-
-                  // Overlay guides for posture
-                  if (!_isRecording)
-                    Positioned.fill(
-                      child: CustomPaint(
-                        painter: PostureGuidePainter(),
-                      ),
-                    ),
-                ],
-              )
-            : Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        const Color(0xFFCDFF00),
-                      ),
-                    ),
-                    SizedBox(height: height * 0.02),
-                    Text(
-                      'Initializing camera...',
-                      style: TextStyle(
-                        fontSize: width * 0.04,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
                 ),
+
+                // Overlay guides for posture
+                if (!_isRecording)
+                  Positioned.fill(
+                    child: CustomPaint(
+                      painter: PostureGuidePainter(),
+                    ),
+                  ),
+              ],
+            )
+          : Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      const Color(0xFFCDFF00),
+                    ),
+                  ),
+                  SizedBox(height: height * 0.02),
+                  Text(
+                    'Initializing camera...',
+                    style: TextStyle(
+                      fontSize: width * 0.04,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
               ),
-      ),
+            ),
     );
   }
 }

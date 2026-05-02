@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'Pages/GettingStarted.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const MyApp());
 }
 

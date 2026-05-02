@@ -79,13 +79,15 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
       await _controller!.startImageStream(_processCameraImage);
     } catch (e) {
       if (!mounted) return;
-      Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         const SnackBar(
           content: Text('Camera permission required. Please enable in settings.'),
           backgroundColor: Colors.red,
         ),
       );
+      if (Navigator.of(context).canPop()) {
+        Navigator.pop(context);
+      }
     }
   }
 
@@ -107,8 +109,11 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
     _fallbackStatus = 'Point the camera at your body';
     _fallbackColor = Colors.white;
 
-    await _controller!.stopImageStream();
-    await _controller!.dispose();
+    final oldController = _controller;
+    _controller = null;
+
+    await oldController!.stopImageStream();
+    await oldController.dispose();
 
     _controller = CameraController(
       next,
@@ -300,10 +305,12 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
 
   @override
   void dispose() {
+    final oldController = _controller;
+    _controller = null;
     try {
-      _controller?.stopImageStream();
+      oldController?.stopImageStream();
     } catch (_) {}
-    _controller?.dispose();
+    oldController?.dispose();
     _poseDetector.close();
     super.dispose();
   }

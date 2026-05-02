@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
-import '../components/topSnackBar.dart';
 import 'CameraScreen.dart';
 import 'LateralRaiseScreen.dart';
 import 'PlankPoseCorrectorScreen.dart';

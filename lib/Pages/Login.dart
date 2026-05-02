@@ -1,4 +1,3 @@
-import 'package:ai_fitmate/Pages/HomeScreen.dart';
 import 'package:ai_fitmate/Pages/MainScreen.dart';
 import 'package:ai_fitmate/Pages/SignUp.dart';
 import 'package:ai_fitmate/components/topSnackBar.dart';
