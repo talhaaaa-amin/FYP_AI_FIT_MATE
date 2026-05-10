@@ -45,7 +45,8 @@ class PushupAnalysisResult {
 }
 
 class PushupAnalyzer {
-  PushupAnalyzer({PushupConfig? config}) : _config = config ?? const PushupConfig();
+  PushupAnalyzer({PushupConfig? config})
+    : _config = config ?? const PushupConfig();
 
   final PushupConfig _config;
 
@@ -100,14 +101,13 @@ class PushupAnalyzer {
       if (stage == 'up' && _downStreak >= _config.streakFramesRequired) {
         stage = 'down';
       }
-    } else {
-      _upStreak = 0;
-      _downStreak = 0;
     }
 
     // Dynamic Hip Threshold
     final ratioPart = _config.hipLineOffsetRatio * bodyLength;
-    final dynamicHipOffset = _config.hipLineOffsetPx > ratioPart ? _config.hipLineOffsetPx : ratioPart;
+    final dynamicHipOffset = _config.hipLineOffsetPx > ratioPart
+        ? _config.hipLineOffsetPx
+        : ratioPart;
 
     final (status, color, isBad) = _getFormStatus(
       elbowAngle: elbowAngle,
@@ -150,8 +150,10 @@ class PushupAnalyzer {
 
     if (bodyAngle < _config.bodyStraightGoodMin) {
       final offset = actualHipY - expectedHipY;
-      if (offset > dynamicHipOffset) return ("Raise Hips (Don't Sag)", bad, true);
-      if (offset < -dynamicHipOffset) return ("Lower Hips (Don't Pike)", bad, true);
+      if (offset > dynamicHipOffset)
+        return ("Raise Hips (Don't Sag)", bad, true);
+      if (offset < -dynamicHipOffset)
+        return ("Lower Hips (Don't Pike)", bad, true);
       return ('Keep Body Straight', warn, true);
     }
 

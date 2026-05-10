@@ -12,7 +12,8 @@ class PlankPoseCorrectorScreen extends StatefulWidget {
   const PlankPoseCorrectorScreen({super.key});
 
   @override
-  State<PlankPoseCorrectorScreen> createState() => _PlankPoseCorrectorScreenState();
+  State<PlankPoseCorrectorScreen> createState() =>
+      _PlankPoseCorrectorScreenState();
 }
 
 class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
@@ -22,6 +23,7 @@ class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
     DeviceOrientation.portraitDown: 180,
     DeviceOrientation.landscapeRight: 270,
   };
+  static const double _minLandmarkConfidence = 0.5;
 
   CameraController? _controller;
   List<CameraDescription>? _cameras;
@@ -84,7 +86,9 @@ class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         const SnackBar(
-          content: Text('Camera permission required. Please enable in settings.'),
+          content: Text(
+            'Camera permission required. Please enable in settings.',
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -172,7 +176,6 @@ class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
             rawHipAngle: computed.hip,
             rawKneeAngle: computed.knee,
             rawElbowAngle: computed.elbow,
-            rawHipLineOffset: computed.hipLineOffset,
           );
 
           if (!result.isBad) {
@@ -218,77 +221,84 @@ class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
 
   _RawAngles? _computePlank(Pose pose) {
     PoseLandmark? leftShoulder = pose.landmarks[PoseLandmarkType.leftShoulder];
-    PoseLandmark? rightShoulder = pose.landmarks[PoseLandmarkType.rightShoulder];
+    PoseLandmark? rightShoulder =
+        pose.landmarks[PoseLandmarkType.rightShoulder];
+    PoseLandmark? leftElbow = pose.landmarks[PoseLandmarkType.leftElbow];
+    PoseLandmark? rightElbow = pose.landmarks[PoseLandmarkType.rightElbow];
+    PoseLandmark? leftWrist = pose.landmarks[PoseLandmarkType.leftWrist];
+    PoseLandmark? rightWrist = pose.landmarks[PoseLandmarkType.rightWrist];
+    PoseLandmark? leftHip = pose.landmarks[PoseLandmarkType.leftHip];
+    PoseLandmark? rightHip = pose.landmarks[PoseLandmarkType.rightHip];
+    PoseLandmark? leftKnee = pose.landmarks[PoseLandmarkType.leftKnee];
+    PoseLandmark? rightKnee = pose.landmarks[PoseLandmarkType.rightKnee];
+    PoseLandmark? leftAnkle = pose.landmarks[PoseLandmarkType.leftAnkle];
+    PoseLandmark? rightAnkle = pose.landmarks[PoseLandmarkType.rightAnkle];
 
-    final leftVis = leftShoulder?.likelihood ?? 0;
-    final rightVis = rightShoulder?.likelihood ?? 0;
+    double scoreSide(
+      PoseLandmark? shoulder,
+      PoseLandmark? elbow,
+      PoseLandmark? wrist,
+      PoseLandmark? hip,
+      PoseLandmark? knee,
+      PoseLandmark? ankle,
+    ) {
+      return (shoulder?.likelihood ?? 0) +
+          (elbow?.likelihood ?? 0) +
+          (wrist?.likelihood ?? 0) +
+          (hip?.likelihood ?? 0) +
+          (knee?.likelihood ?? 0) +
+          (ankle?.likelihood ?? 0);
+    }
 
-    final useLeft = leftVis >= rightVis;
+    final leftScore = scoreSide(
+      leftShoulder,
+      leftElbow,
+      leftWrist,
+      leftHip,
+      leftKnee,
+      leftAnkle,
+    );
+    final rightScore = scoreSide(
+      rightShoulder,
+      rightElbow,
+      rightWrist,
+      rightHip,
+      rightKnee,
+      rightAnkle,
+    );
 
-    PoseLandmark? shoulder = useLeft
-        ? leftShoulder
-        : rightShoulder;
-    PoseLandmark? elbow = pose.landmarks[
-        useLeft ? PoseLandmarkType.leftElbow : PoseLandmarkType.rightElbow];
-    PoseLandmark? wrist = pose.landmarks[
-        useLeft ? PoseLandmarkType.leftWrist : PoseLandmarkType.rightWrist];
-    PoseLandmark? hip = pose.landmarks[
-        useLeft ? PoseLandmarkType.leftHip : PoseLandmarkType.rightHip];
-    PoseLandmark? knee = pose.landmarks[
-        useLeft ? PoseLandmarkType.leftKnee : PoseLandmarkType.rightKnee];
-    PoseLandmark? ankle = pose.landmarks[
-        useLeft ? PoseLandmarkType.leftAnkle : PoseLandmarkType.rightAnkle];
+    final useLeft = leftScore >= rightScore;
 
-    if (shoulder == null || elbow == null || wrist == null || hip == null || knee == null || ankle == null) {
+    PoseLandmark? shoulder = useLeft ? leftShoulder : rightShoulder;
+    PoseLandmark? elbow = useLeft ? leftElbow : rightElbow;
+    PoseLandmark? wrist = useLeft ? leftWrist : rightWrist;
+    PoseLandmark? hip = useLeft ? leftHip : rightHip;
+    PoseLandmark? knee = useLeft ? leftKnee : rightKnee;
+    PoseLandmark? ankle = useLeft ? leftAnkle : rightAnkle;
+
+    final selected = [shoulder, elbow, wrist, hip, knee, ankle];
+    if (selected.any(
+      (lm) => lm == null || lm.likelihood < _minLandmarkConfidence,
+    )) {
       return null;
     }
 
-    final shoulderPt = Offset(shoulder.x, shoulder.y);
-    final elbowPt = Offset(elbow.x, elbow.y);
-    final wristPt = Offset(wrist.x, wrist.y);
-    final hipPt = Offset(hip.x, hip.y);
-    final kneePt = Offset(knee.x, knee.y);
-    final anklePt = Offset(ankle.x, ankle.y);
+    final shoulderPt = Offset(shoulder!.x, shoulder.y);
+    final elbowPt = Offset(elbow!.x, elbow.y);
+    final wristPt = Offset(wrist!.x, wrist.y);
+    final hipPt = Offset(hip!.x, hip.y);
+    final kneePt = Offset(knee!.x, knee.y);
+    final anklePt = Offset(ankle!.x, ankle.y);
 
-    final hipAngle = PoseMath.calculateAngle(shoulderPt, hipPt, anklePt);
-    final kneeAngle = PoseMath.calculateAngle(hipPt, kneePt, anklePt);
-    final elbowAngle = PoseMath.calculateAngle(shoulderPt, elbowPt, wristPt);
+    final hipAngle = PoseMath.calculateAngle(shoulderPt, anklePt, hipPt);
+    final kneeAngle = PoseMath.calculateAngle(hipPt, anklePt, kneePt);
+    final elbowAngle = PoseMath.calculateAngle(shoulderPt, wristPt, elbowPt);
 
-    final hipLineOffset = _computeHipLineOffset(
-      shoulderPt: shoulderPt,
-      hipPt: hipPt,
-      anklePt: anklePt,
-    );
-
-    return _RawAngles(
-      hip: hipAngle,
-      knee: kneeAngle,
-      elbow: elbowAngle,
-      hipLineOffset: hipLineOffset,
-    );
-  }
-
-  double? _computeHipLineOffset({
-    required Offset shoulderPt,
-    required Offset hipPt,
-    required Offset anklePt,
-  }) {
-    final dx = anklePt.dx - shoulderPt.dx;
-    if (dx.abs() < 1e-6) return null;
-
-    final lineLen = (anklePt - shoulderPt).distance;
-    if (lineLen <= 1e-6) return null;
-
-    final m = (anklePt.dy - shoulderPt.dy) / dx;
-    final expectedHipY = shoulderPt.dy + m * (hipPt.dx - shoulderPt.dx);
-
-    // Normalize by body length to be resolution/scale independent.
-    // Positive => hip is BELOW the shoulder-ankle line (sagging).
-    return (hipPt.dy - expectedHipY) / lineLen;
+    return _RawAngles(hip: hipAngle, knee: kneeAngle, elbow: elbowAngle);
   }
 
   InputImage? _inputImageFromCameraImage(CameraImage image) {
-    if (_controller == null) return null;
+    if (_controller == null || !_controller!.value.isInitialized) return null;
 
     final camera = _controller!.description;
     final sensorOrientation = camera.sensorOrientation;
@@ -297,7 +307,8 @@ class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
     if (Platform.isIOS) {
       rotation = InputImageRotationValue.fromRawValue(sensorOrientation);
     } else if (Platform.isAndroid) {
-      var rotationCompensation = _orientations[_controller!.value.deviceOrientation];
+      var rotationCompensation =
+          _orientations[_controller!.value.deviceOrientation];
       if (rotationCompensation == null) return null;
 
       if (camera.lensDirection == CameraLensDirection.front) {
@@ -349,7 +360,8 @@ class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final size = MediaQuery.of(context).size;
+    final width = size.width;
 
     final status = _latest?.status ?? _fallbackStatus;
     final color = _latest?.color ?? _fallbackColor;
@@ -361,9 +373,12 @@ class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
             ? Stack(
                 children: [
                   Positioned.fill(
-                    child: Center(
-                      child: AspectRatio(
-                        aspectRatio: _controller!.value.aspectRatio,
+                    child: FittedBox(
+                      fit: BoxFit.cover,
+                      alignment: Alignment.center,
+                      child: SizedBox(
+                        width: size.width,
+                        height: size.width / _controller!.value.aspectRatio,
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
@@ -377,7 +392,8 @@ class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
                                   statusColor: color,
                                   imageSize: _currentImageSize!,
                                   rotation: _currentImageRotation!,
-                                  lensDirection: _controller!.description.lensDirection,
+                                  lensDirection:
+                                      _controller!.description.lensDirection,
                                 ),
                               ),
                           ],
@@ -518,13 +534,11 @@ class _RawAngles {
     required this.hip,
     required this.knee,
     required this.elbow,
-    required this.hipLineOffset,
   });
 
   final double hip;
   final double knee;
   final double elbow;
-  final double? hipLineOffset;
 }
 
 class PosePainter extends CustomPainter {
@@ -612,9 +626,9 @@ class PosePainter extends CustomPainter {
 
     // --- Draw Torso ---
     drawSafeLine(leftShoulder, rightShoulder); // Top of shoulders
-    drawSafeLine(leftHip, rightHip);           // Pelvis
-    drawSafeLine(leftShoulder, leftHip);       // Left torso
-    drawSafeLine(rightShoulder, rightHip);     // Right torso
+    drawSafeLine(leftHip, rightHip); // Pelvis
+    drawSafeLine(leftShoulder, leftHip); // Left torso
+    drawSafeLine(rightShoulder, rightHip); // Right torso
 
     // --- Draw Left Arm & Leg ---
     drawSafeLine(leftShoulder, leftElbow);
@@ -630,12 +644,18 @@ class PosePainter extends CustomPainter {
 
     // --- Draw Joints ---
     final allJoints = [
-      leftShoulder, rightShoulder,
-      leftElbow, rightElbow,
-      leftWrist, rightWrist,
-      leftHip, rightHip,
-      leftKnee, rightKnee,
-      leftAnkle, rightAnkle,
+      leftShoulder,
+      rightShoulder,
+      leftElbow,
+      rightElbow,
+      leftWrist,
+      rightWrist,
+      leftHip,
+      rightHip,
+      leftKnee,
+      rightKnee,
+      leftAnkle,
+      rightAnkle,
     ];
 
     for (final pt in allJoints) {

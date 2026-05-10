@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
-import '../utils/pose_math.dart';
 import '../utils/bicep_curl_analyzer.dart';
 
 class BicepCurlsScreen extends StatefulWidget {
@@ -95,7 +94,9 @@ class _BicepCurlsScreenState extends State<BicepCurlsScreen> {
         camera,
         ResolutionPreset.low,
         enableAudio: false,
-        imageFormatGroup: Platform.isAndroid ? ImageFormatGroup.nv21 : ImageFormatGroup.bgra8888,
+        imageFormatGroup: Platform.isAndroid
+            ? ImageFormatGroup.nv21
+            : ImageFormatGroup.bgra8888,
       );
 
       await _controller!.initialize();
@@ -110,7 +111,9 @@ class _BicepCurlsScreenState extends State<BicepCurlsScreen> {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         const SnackBar(
-          content: Text('Camera permission required. Please enable in settings.'),
+          content: Text(
+            'Camera permission required. Please enable in settings.',
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -152,7 +155,9 @@ class _BicepCurlsScreenState extends State<BicepCurlsScreen> {
       next,
       ResolutionPreset.low,
       enableAudio: false,
-      imageFormatGroup: Platform.isAndroid ? ImageFormatGroup.nv21 : ImageFormatGroup.bgra8888,
+      imageFormatGroup: Platform.isAndroid
+          ? ImageFormatGroup.nv21
+          : ImageFormatGroup.bgra8888,
     );
 
     await _controller!.initialize();
@@ -242,30 +247,43 @@ class _BicepCurlsScreenState extends State<BicepCurlsScreen> {
     _useLeft = false;
     final useLeft = _useLeft;
 
-    final shoulder = useLeft ? pose.landmarks[PoseLandmarkType.leftShoulder] : pose.landmarks[PoseLandmarkType.rightShoulder];
-    final elbow = useLeft ? pose.landmarks[PoseLandmarkType.leftElbow] : pose.landmarks[PoseLandmarkType.rightElbow];
-    final wrist = useLeft ? pose.landmarks[PoseLandmarkType.leftWrist] : pose.landmarks[PoseLandmarkType.rightWrist];
-    final hip = useLeft ? pose.landmarks[PoseLandmarkType.leftHip] : pose.landmarks[PoseLandmarkType.rightHip];
+    final shoulder = useLeft
+        ? pose.landmarks[PoseLandmarkType.leftShoulder]
+        : pose.landmarks[PoseLandmarkType.rightShoulder];
+    final elbow = useLeft
+        ? pose.landmarks[PoseLandmarkType.leftElbow]
+        : pose.landmarks[PoseLandmarkType.rightElbow];
+    final wrist = useLeft
+        ? pose.landmarks[PoseLandmarkType.leftWrist]
+        : pose.landmarks[PoseLandmarkType.rightWrist];
+    final hip = useLeft
+        ? pose.landmarks[PoseLandmarkType.leftHip]
+        : pose.landmarks[PoseLandmarkType.rightHip];
 
     if (shoulder == null || elbow == null || wrist == null || hip == null) {
       return null;
     }
 
-    if (shoulder.likelihood < 0.6 || elbow.likelihood < 0.6 || wrist.likelihood < 0.6 || hip.likelihood < 0.6) {
+    if (shoulder.likelihood < 0.6 ||
+        elbow.likelihood < 0.6 ||
+        wrist.likelihood < 0.6 ||
+        hip.likelihood < 0.6) {
       return null;
     }
 
     // Distance checks
-    final dist = (Offset(shoulder.x * w, shoulder.y * h) - Offset(hip.x * w, hip.y * h)).distance;
+    final dist =
+        (Offset(shoulder.x * w, shoulder.y * h) - Offset(hip.x * w, hip.y * h))
+            .distance;
     final tooClose = dist < 90;
     final tooFar = dist > 260;
 
     if (tooClose) {
-        // _speak("Move back");
-        // return null;
+      // _speak("Move back");
+      // return null;
     } else if (tooFar) {
-        // _speak("Come closer");
-        // return null;
+      // _speak("Come closer");
+      // return null;
     }
 
     final shoulderPt = Offset(shoulder.x, shoulder.y);
@@ -273,7 +291,8 @@ class _BicepCurlsScreenState extends State<BicepCurlsScreen> {
     final wristPt = Offset(wrist.x, wrist.y);
 
     // Calculate angle exactly like python script
-    double radians = math.atan2(wristPt.dy - elbowPt.dy, wristPt.dx - elbowPt.dx) -
+    double radians =
+        math.atan2(wristPt.dy - elbowPt.dy, wristPt.dx - elbowPt.dx) -
         math.atan2(shoulderPt.dy - elbowPt.dy, shoulderPt.dx - elbowPt.dx);
     double rawElbowAngle = (radians * 180.0 / math.pi).abs();
     if (rawElbowAngle > 180.0) {
@@ -293,19 +312,23 @@ class _BicepCurlsScreenState extends State<BicepCurlsScreen> {
 
     final double alpha = 0.4;
     if (_jitterDrops == 0) {
-        _smoothElbowAngle = _smoothElbowAngle != null ? (alpha * rawElbowAngle + (1 - alpha) * _smoothElbowAngle!) : rawElbowAngle;
+      _smoothElbowAngle = _smoothElbowAngle != null
+          ? (alpha * rawElbowAngle + (1 - alpha) * _smoothElbowAngle!)
+          : rawElbowAngle;
     } else {
-        _smoothElbowAngle = rawElbowAngle;
-        _jitterDrops = 0;
+      _smoothElbowAngle = rawElbowAngle;
+      _jitterDrops = 0;
     }
 
     bool badForm = false;
     double currentElbowX = elbow.x;
     if (_lastElbowX != null) {
-      double elbowShift = (currentElbowX - _lastElbowX!).abs() * w; // Use canvas width scaling like openCV
+      double elbowShift =
+          (currentElbowX - _lastElbowX!).abs() *
+          w; // Use canvas width scaling like openCV
       // Relaxed badForm elbow shift criteria a bit
       if (elbowShift > 40) {
-          // badForm = true; // Disabled for now as per feedback
+        // badForm = true; // Disabled for now as per feedback
       }
     }
     _lastElbowX = currentElbowX;
@@ -314,11 +337,7 @@ class _BicepCurlsScreenState extends State<BicepCurlsScreen> {
     // double wristMovement = (wrist.x - elbow.x).abs() * w;
     // badForm = badForm || wristMovement > 120;
 
-
-    return _BicepCurlMetrics(
-      elbowAngle: _smoothElbowAngle!,
-      badForm: badForm
-    );
+    return _BicepCurlMetrics(elbowAngle: _smoothElbowAngle!, badForm: badForm);
   }
 
   InputImage? _inputImageFromCameraImage(CameraImage image) {
@@ -331,13 +350,15 @@ class _BicepCurlsScreenState extends State<BicepCurlsScreen> {
     if (Platform.isIOS) {
       rotation = InputImageRotationValue.fromRawValue(sensorOrientation);
     } else if (Platform.isAndroid) {
-      var rotationCompensation = _orientations[_controller!.value.deviceOrientation];
+      var rotationCompensation =
+          _orientations[_controller!.value.deviceOrientation];
       if (rotationCompensation == null) return null;
 
       if (camera.lensDirection == CameraLensDirection.front) {
         rotationCompensation = (sensorOrientation + rotationCompensation) % 360;
       } else {
-        rotationCompensation = (sensorOrientation - rotationCompensation + 360) % 360;
+        rotationCompensation =
+            (sensorOrientation - rotationCompensation + 360) % 360;
       }
       rotation = InputImageRotationValue.fromRawValue(rotationCompensation);
     }
@@ -423,7 +444,8 @@ class _BicepCurlsScreenState extends State<BicepCurlsScreen> {
                                   statusColor: color,
                                   imageSize: _currentImageSize!,
                                   rotation: _currentImageRotation!,
-                                  lensDirection: _controller!.description.lensDirection,
+                                  lensDirection:
+                                      _controller!.description.lensDirection,
                                   elbowAngle: _latest?.elbowAngle,
                                   useLeft: _useLeft,
                                 ),
@@ -560,16 +582,16 @@ class _BicepCurlsScreenState extends State<BicepCurlsScreen> {
                                   ),
                                 ),
                                 if (angleFeedback.isNotEmpty) ...[
-                                    const SizedBox(height: 5),
-                                    Text(
-                                        angleFeedback,
-                                        style: TextStyle(
-                                            color: Colors.orange,
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.bold
-                                        ),
-                                    )
-                                ]
+                                  const SizedBox(height: 5),
+                                  Text(
+                                    angleFeedback,
+                                    style: TextStyle(
+                                      color: Colors.orange,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),
@@ -597,10 +619,7 @@ class _BicepCurlsScreenState extends State<BicepCurlsScreen> {
 }
 
 class _BicepCurlMetrics {
-  const _BicepCurlMetrics({
-    required this.elbowAngle,
-    required this.badForm,
-  });
+  const _BicepCurlMetrics({required this.elbowAngle, required this.badForm});
 
   final double elbowAngle;
   final bool badForm;
@@ -676,10 +695,18 @@ class PosePainter extends CustomPainter {
       return Offset(translateX(lm.x), translateY(lm.y));
     }
 
-    final shoulder = getOffset(useLeft ? PoseLandmarkType.leftShoulder : PoseLandmarkType.rightShoulder);
-    final elbow = getOffset(useLeft ? PoseLandmarkType.leftElbow : PoseLandmarkType.rightElbow);
-    final wrist = getOffset(useLeft ? PoseLandmarkType.leftWrist : PoseLandmarkType.rightWrist);
-    final hip = getOffset(useLeft ? PoseLandmarkType.leftHip : PoseLandmarkType.rightHip);
+    final shoulder = getOffset(
+      useLeft ? PoseLandmarkType.leftShoulder : PoseLandmarkType.rightShoulder,
+    );
+    final elbow = getOffset(
+      useLeft ? PoseLandmarkType.leftElbow : PoseLandmarkType.rightElbow,
+    );
+    final wrist = getOffset(
+      useLeft ? PoseLandmarkType.leftWrist : PoseLandmarkType.rightWrist,
+    );
+    final hip = getOffset(
+      useLeft ? PoseLandmarkType.leftHip : PoseLandmarkType.rightHip,
+    );
 
     void drawSafeLine(Offset? p1, Offset? p2) {
       if (p1 != null && p2 != null) {
@@ -701,13 +728,38 @@ class PosePainter extends CustomPainter {
 
     if (shoulder != null && elbow != null && wrist != null && hip != null) {
       // Calculate Bounding Box
-      final xMin = [shoulder.dx, elbow.dx, wrist.dx, hip.dx].reduce((curr, next) => curr < next ? curr : next);
-      final yMin = [shoulder.dy, elbow.dy, wrist.dy, hip.dy].reduce((curr, next) => curr < next ? curr : next);
-      final xMax = [shoulder.dx, elbow.dx, wrist.dx, hip.dx].reduce((curr, next) => curr > next ? curr : next);
-      final yMax = [shoulder.dy, elbow.dy, wrist.dy, hip.dy].reduce((curr, next) => curr > next ? curr : next);
+      final xMin = [
+        shoulder.dx,
+        elbow.dx,
+        wrist.dx,
+        hip.dx,
+      ].reduce((curr, next) => curr < next ? curr : next);
+      final yMin = [
+        shoulder.dy,
+        elbow.dy,
+        wrist.dy,
+        hip.dy,
+      ].reduce((curr, next) => curr < next ? curr : next);
+      final xMax = [
+        shoulder.dx,
+        elbow.dx,
+        wrist.dx,
+        hip.dx,
+      ].reduce((curr, next) => curr > next ? curr : next);
+      final yMax = [
+        shoulder.dy,
+        elbow.dy,
+        wrist.dy,
+        hip.dy,
+      ].reduce((curr, next) => curr > next ? curr : next);
 
       final pad = 20.0;
-      final rect = Rect.fromLTRB(xMin - pad, yMin - pad, xMax + pad, yMax + pad);
+      final rect = Rect.fromLTRB(
+        xMin - pad,
+        yMin - pad,
+        xMax + pad,
+        yMax + pad,
+      );
       canvas.drawRect(rect, boxPaint);
 
       // Draw corners
@@ -717,8 +769,16 @@ class PosePainter extends CustomPainter {
         ..strokeWidth = 4.0
         ..style = PaintingStyle.stroke;
 
-      canvas.drawLine(Offset(xMin - pad, yMin - pad), Offset(xMin - pad + lenCorner, yMin - pad), cornerPaint);
-      canvas.drawLine(Offset(xMin - pad, yMin - pad), Offset(xMin - pad, yMin - pad + lenCorner), cornerPaint);
+      canvas.drawLine(
+        Offset(xMin - pad, yMin - pad),
+        Offset(xMin - pad + lenCorner, yMin - pad),
+        cornerPaint,
+      );
+      canvas.drawLine(
+        Offset(xMin - pad, yMin - pad),
+        Offset(xMin - pad, yMin - pad + lenCorner),
+        cornerPaint,
+      );
     }
 
     void drawAngle(double? angle, Offset? offset) {
@@ -755,4 +815,3 @@ class PosePainter extends CustomPainter {
         oldDelegate.lensDirection != lensDirection;
   }
 }
-

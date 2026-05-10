@@ -22,6 +22,7 @@ class _PushupScreenState extends State<PushupScreen> {
     DeviceOrientation.portraitDown: 180,
     DeviceOrientation.landscapeRight: 270,
   };
+  static const double _minLandmarkConfidence = 0.5;
 
   CameraController? _controller;
   List<CameraDescription>? _cameras;
@@ -66,7 +67,9 @@ class _PushupScreenState extends State<PushupScreen> {
         camera,
         ResolutionPreset.low,
         enableAudio: false,
-        imageFormatGroup: Platform.isAndroid ? ImageFormatGroup.nv21 : ImageFormatGroup.bgra8888,
+        imageFormatGroup: Platform.isAndroid
+            ? ImageFormatGroup.nv21
+            : ImageFormatGroup.bgra8888,
       );
 
       await _controller!.initialize();
@@ -81,7 +84,9 @@ class _PushupScreenState extends State<PushupScreen> {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         const SnackBar(
-          content: Text('Camera permission required. Please enable in settings.'),
+          content: Text(
+            'Camera permission required. Please enable in settings.',
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -119,7 +124,9 @@ class _PushupScreenState extends State<PushupScreen> {
       next,
       ResolutionPreset.low,
       enableAudio: false,
-      imageFormatGroup: Platform.isAndroid ? ImageFormatGroup.nv21 : ImageFormatGroup.bgra8888,
+      imageFormatGroup: Platform.isAndroid
+          ? ImageFormatGroup.nv21
+          : ImageFormatGroup.bgra8888,
     );
 
     await _controller!.initialize();
@@ -210,32 +217,76 @@ class _PushupScreenState extends State<PushupScreen> {
   _PushupMetrics? _computePushup(Pose pose) {
     final leftShoulder = pose.landmarks[PoseLandmarkType.leftShoulder];
     final rightShoulder = pose.landmarks[PoseLandmarkType.rightShoulder];
+    final leftElbow = pose.landmarks[PoseLandmarkType.leftElbow];
+    final rightElbow = pose.landmarks[PoseLandmarkType.rightElbow];
+    final leftWrist = pose.landmarks[PoseLandmarkType.leftWrist];
+    final rightWrist = pose.landmarks[PoseLandmarkType.rightWrist];
+    final leftHip = pose.landmarks[PoseLandmarkType.leftHip];
+    final rightHip = pose.landmarks[PoseLandmarkType.rightHip];
+    final leftKnee = pose.landmarks[PoseLandmarkType.leftKnee];
+    final rightKnee = pose.landmarks[PoseLandmarkType.rightKnee];
+    final leftAnkle = pose.landmarks[PoseLandmarkType.leftAnkle];
+    final rightAnkle = pose.landmarks[PoseLandmarkType.rightAnkle];
 
-    final leftVis = leftShoulder?.likelihood ?? 0;
-    final rightVis = rightShoulder?.likelihood ?? 0;
-    final useLeft = leftVis >= rightVis;
+    double scoreSide(
+      PoseLandmark? shoulder,
+      PoseLandmark? elbow,
+      PoseLandmark? wrist,
+      PoseLandmark? hip,
+      PoseLandmark? knee,
+      PoseLandmark? ankle,
+    ) {
+      return (shoulder?.likelihood ?? 0) +
+          (elbow?.likelihood ?? 0) +
+          (wrist?.likelihood ?? 0) +
+          (hip?.likelihood ?? 0) +
+          (knee?.likelihood ?? 0) +
+          (ankle?.likelihood ?? 0);
+    }
+
+    final leftScore = scoreSide(
+      leftShoulder,
+      leftElbow,
+      leftWrist,
+      leftHip,
+      leftKnee,
+      leftAnkle,
+    );
+    final rightScore = scoreSide(
+      rightShoulder,
+      rightElbow,
+      rightWrist,
+      rightHip,
+      rightKnee,
+      rightAnkle,
+    );
+
+    final useLeft = leftScore >= rightScore;
 
     final shoulder = useLeft ? leftShoulder : rightShoulder;
-    final elbow = pose.landmarks[useLeft ? PoseLandmarkType.leftElbow : PoseLandmarkType.rightElbow];
-    final wrist = pose.landmarks[useLeft ? PoseLandmarkType.leftWrist : PoseLandmarkType.rightWrist];
-    final hip = pose.landmarks[useLeft ? PoseLandmarkType.leftHip : PoseLandmarkType.rightHip];
-    final knee = pose.landmarks[useLeft ? PoseLandmarkType.leftKnee : PoseLandmarkType.rightKnee];
-    final ankle = pose.landmarks[useLeft ? PoseLandmarkType.leftAnkle : PoseLandmarkType.rightAnkle];
+    final elbow = useLeft ? leftElbow : rightElbow;
+    final wrist = useLeft ? leftWrist : rightWrist;
+    final hip = useLeft ? leftHip : rightHip;
+    final knee = useLeft ? leftKnee : rightKnee;
+    final ankle = useLeft ? leftAnkle : rightAnkle;
 
-    if (shoulder == null || elbow == null || wrist == null || hip == null || knee == null || ankle == null) {
+    final selected = [shoulder, elbow, wrist, hip, knee, ankle];
+    if (selected.any(
+      (lm) => lm == null || lm.likelihood < _minLandmarkConfidence,
+    )) {
       return null;
     }
 
-    final shoulderPt = Offset(shoulder.x, shoulder.y);
-    final elbowPt = Offset(elbow.x, elbow.y);
-    final wristPt = Offset(wrist.x, wrist.y);
-    final hipPt = Offset(hip.x, hip.y);
-    final kneePt = Offset(knee.x, knee.y);
-    final anklePt = Offset(ankle.x, ankle.y);
+    final shoulderPt = Offset(shoulder!.x, shoulder.y);
+    final elbowPt = Offset(elbow!.x, elbow.y);
+    final wristPt = Offset(wrist!.x, wrist.y);
+    final hipPt = Offset(hip!.x, hip.y);
+    final kneePt = Offset(knee!.x, knee.y);
+    final anklePt = Offset(ankle!.x, ankle.y);
 
-    final elbowAngle = PoseMath.calculateAngle(shoulderPt, elbowPt, wristPt);
-    final bodyAngle = PoseMath.calculateAngle(shoulderPt, hipPt, anklePt);
-    final kneeAngle = PoseMath.calculateAngle(hipPt, kneePt, anklePt);
+    final elbowAngle = PoseMath.calculateAngle(shoulderPt, wristPt, elbowPt);
+    final bodyAngle = PoseMath.calculateAngle(shoulderPt, anklePt, hipPt);
+    final kneeAngle = PoseMath.calculateAngle(hipPt, anklePt, kneePt);
 
     final bodyLength = (anklePt - shoulderPt).distance;
 
@@ -278,13 +329,15 @@ class _PushupScreenState extends State<PushupScreen> {
     if (Platform.isIOS) {
       rotation = InputImageRotationValue.fromRawValue(sensorOrientation);
     } else if (Platform.isAndroid) {
-      var rotationCompensation = _orientations[_controller!.value.deviceOrientation];
+      var rotationCompensation =
+          _orientations[_controller!.value.deviceOrientation];
       if (rotationCompensation == null) return null;
 
       if (camera.lensDirection == CameraLensDirection.front) {
         rotationCompensation = (sensorOrientation + rotationCompensation) % 360;
       } else {
-        rotationCompensation = (sensorOrientation - rotationCompensation + 360) % 360;
+        rotationCompensation =
+            (sensorOrientation - rotationCompensation + 360) % 360;
       }
       rotation = InputImageRotationValue.fromRawValue(rotationCompensation);
     }
@@ -329,7 +382,8 @@ class _PushupScreenState extends State<PushupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final size = MediaQuery.of(context).size;
+    final width = size.width;
 
     final status = _latest?.status ?? _fallbackStatus;
     final color = _latest?.color ?? _fallbackColor;
@@ -343,9 +397,12 @@ class _PushupScreenState extends State<PushupScreen> {
             ? Stack(
                 children: [
                   Positioned.fill(
-                    child: Center(
-                      child: AspectRatio(
-                        aspectRatio: _controller!.value.aspectRatio,
+                    child: FittedBox(
+                      fit: BoxFit.cover,
+                      alignment: Alignment.center,
+                      child: SizedBox(
+                        width: size.width,
+                        height: size.width / _controller!.value.aspectRatio,
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
@@ -359,7 +416,8 @@ class _PushupScreenState extends State<PushupScreen> {
                                   statusColor: color,
                                   imageSize: _currentImageSize!,
                                   rotation: _currentImageRotation!,
-                                  lensDirection: _controller!.description.lensDirection,
+                                  lensDirection:
+                                      _controller!.description.lensDirection,
                                 ),
                               ),
                           ],

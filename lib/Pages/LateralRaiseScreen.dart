@@ -22,6 +22,7 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
     DeviceOrientation.portraitDown: 180,
     DeviceOrientation.landscapeRight: 270,
   };
+  static const double _minLandmarkConfidence = 0.5;
 
   CameraController? _controller;
   List<CameraDescription>? _cameras;
@@ -66,7 +67,9 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
         camera,
         ResolutionPreset.low,
         enableAudio: false,
-        imageFormatGroup: Platform.isAndroid ? ImageFormatGroup.nv21 : ImageFormatGroup.bgra8888,
+        imageFormatGroup: Platform.isAndroid
+            ? ImageFormatGroup.nv21
+            : ImageFormatGroup.bgra8888,
       );
 
       await _controller!.initialize();
@@ -81,7 +84,9 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         const SnackBar(
-          content: Text('Camera permission required. Please enable in settings.'),
+          content: Text(
+            'Camera permission required. Please enable in settings.',
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -119,7 +124,9 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
       next,
       ResolutionPreset.low,
       enableAudio: false,
-      imageFormatGroup: Platform.isAndroid ? ImageFormatGroup.nv21 : ImageFormatGroup.bgra8888,
+      imageFormatGroup: Platform.isAndroid
+          ? ImageFormatGroup.nv21
+          : ImageFormatGroup.bgra8888,
     );
 
     await _controller!.initialize();
@@ -218,20 +225,23 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
     final lk = pose.landmarks[PoseLandmarkType.leftKnee];
     final rk = pose.landmarks[PoseLandmarkType.rightKnee];
 
-    if (ls == null || rs == null || le == null || re == null || lw == null || rw == null || lh == null || rh == null || lk == null || rk == null) {
+    final landmarks = [ls, rs, le, re, lw, rw, lh, rh, lk, rk];
+    if (landmarks.any(
+      (lm) => lm == null || lm.likelihood < _minLandmarkConfidence,
+    )) {
       return null;
     }
 
-    final lShoulder = Offset(ls.x, ls.y);
-    final rShoulder = Offset(rs.x, rs.y);
-    final lElbow = Offset(le.x, le.y);
-    final rElbow = Offset(re.x, re.y);
-    final lWrist = Offset(lw.x, lw.y);
-    final rWrist = Offset(rw.x, rw.y);
-    final lHip = Offset(lh.x, lh.y);
-    final rHip = Offset(rh.x, rh.y);
-    final lKnee = Offset(lk.x, lk.y);
-    final rKnee = Offset(rk.x, rk.y);
+    final lShoulder = Offset(ls!.x, ls.y);
+    final rShoulder = Offset(rs!.x, rs.y);
+    final lElbow = Offset(le!.x, le.y);
+    final rElbow = Offset(re!.x, re.y);
+    final lWrist = Offset(lw!.x, lw.y);
+    final rWrist = Offset(rw!.x, rw.y);
+    final lHip = Offset(lh!.x, lh.y);
+    final rHip = Offset(rh!.x, rh.y);
+    final lKnee = Offset(lk!.x, lk.y);
+    final rKnee = Offset(rk!.x, rk.y);
 
     final lElev = PoseMath.calculateAngle(lElbow, lShoulder, lHip);
     final rElev = PoseMath.calculateAngle(rElbow, rShoulder, rHip);
@@ -254,10 +264,11 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
     );
   }
 
-  Offset _mid(Offset a, Offset b) => Offset((a.dx + b.dx) / 2, (a.dy + b.dy) / 2);
+  Offset _mid(Offset a, Offset b) =>
+      Offset((a.dx + b.dx) / 2, (a.dy + b.dy) / 2);
 
   InputImage? _inputImageFromCameraImage(CameraImage image) {
-    if (_controller == null) return null;
+    if (_controller == null || !_controller!.value.isInitialized) return null;
 
     final camera = _controller!.description;
     final sensorOrientation = camera.sensorOrientation;
@@ -266,13 +277,15 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
     if (Platform.isIOS) {
       rotation = InputImageRotationValue.fromRawValue(sensorOrientation);
     } else if (Platform.isAndroid) {
-      var rotationCompensation = _orientations[_controller!.value.deviceOrientation];
+      var rotationCompensation =
+          _orientations[_controller!.value.deviceOrientation];
       if (rotationCompensation == null) return null;
 
       if (camera.lensDirection == CameraLensDirection.front) {
         rotationCompensation = (sensorOrientation + rotationCompensation) % 360;
       } else {
-        rotationCompensation = (sensorOrientation - rotationCompensation + 360) % 360;
+        rotationCompensation =
+            (sensorOrientation - rotationCompensation + 360) % 360;
       }
       rotation = InputImageRotationValue.fromRawValue(rotationCompensation);
     }
@@ -317,7 +330,8 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final size = MediaQuery.of(context).size;
+    final width = size.width;
 
     final status = _latest?.status ?? _fallbackStatus;
     final color = _latest?.color ?? _fallbackColor;
@@ -331,9 +345,12 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
             ? Stack(
                 children: [
                   Positioned.fill(
-                    child: Center(
-                      child: AspectRatio(
-                        aspectRatio: _controller!.value.aspectRatio,
+                    child: FittedBox(
+                      fit: BoxFit.cover,
+                      alignment: Alignment.center,
+                      child: SizedBox(
+                        width: size.width,
+                        height: size.width / _controller!.value.aspectRatio,
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
@@ -347,7 +364,8 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
                                   statusColor: color,
                                   imageSize: _currentImageSize!,
                                   rotation: _currentImageRotation!,
-                                  lensDirection: _controller!.description.lensDirection,
+                                  lensDirection:
+                                      _controller!.description.lensDirection,
                                 ),
                               ),
                           ],

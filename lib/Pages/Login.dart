@@ -24,9 +24,11 @@ class _LoginState extends State<Login> {
     _passwordController.dispose();
     super.dispose();
   }
+
   final List<Map<String, String>> mockUsers = [
     {'email': 'user1@example.com', 'password': 'password123'},
     {'email': 'user2@example.com', 'password': 'pass456'},
+    {'email': 'us', 'password': 'pass'},
   ];
 
   void _login() async {
@@ -39,7 +41,7 @@ class _LoginState extends State<Login> {
     }
 
     final user = mockUsers.firstWhere(
-          (user) => user['email'] == email && user['password'] == password,
+      (user) => user['email'] == email && user['password'] == password,
       orElse: () => {},
     );
 
@@ -60,7 +62,6 @@ class _LoginState extends State<Login> {
     showAwesomeSnackBar(context, message, ContentType.failure);
   }
 
-
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -72,9 +73,7 @@ class _LoginState extends State<Login> {
           builder: (context, constraints) {
             return SingleChildScrollView(
               child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight,
-                ),
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: size.width * 0.06,
@@ -129,10 +128,10 @@ class _LoginState extends State<Login> {
                         decoration: BoxDecoration(
                           color: const Color(0xFF12131A),
                           borderRadius: BorderRadius.circular(25),
-                            border: Border.all(
-                              color: Color(0xFF212229), // your border color
-                              width: 1.5,               // thickness of border
-                            )
+                          border: Border.all(
+                            color: Color(0xFF212229), // your border color
+                            width: 1.5, // thickness of border
+                          ),
                         ),
                         child: Column(
                           children: [
@@ -143,7 +142,7 @@ class _LoginState extends State<Login> {
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                   color: Color(0xFF212229), // your border color
-                                  width: 1.5,               // thickness of border
+                                  width: 1.5, // thickness of border
                                 ),
                               ),
                               child: TextField(
@@ -372,7 +371,9 @@ class _LoginState extends State<Login> {
                               onTap: () {
                                 Navigator.push(
                                   context,
-                                  MaterialPageRoute(builder: (context) => SignUp()),
+                                  MaterialPageRoute(
+                                    builder: (context) => SignUp(),
+                                  ),
                                 );
                               },
                               child: Text(
@@ -407,11 +408,7 @@ class _LoginState extends State<Login> {
         color: const Color(0xFF1C1C1E),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Icon(
-        icon,
-        color: Colors.white,
-        size: size.width * 0.065,
-      ),
+      child: Icon(icon, color: Colors.white, size: size.width * 0.065),
     );
   }
 }
