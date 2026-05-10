@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'CameraScreen.dart';
 import 'LateralRaiseScreen.dart';
+import 'ShoulderPressScreen.dart';
 import 'PlankPoseCorrectorScreen.dart';
 import 'PushupScreen.dart';
 import 'SquatsScreen.dart';
@@ -39,6 +40,13 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
       'image': 'lib/images/Power Yoga Workout.jpeg',
     },
     {
+      'title': 'Shoulder Press Counter',
+      'subtitle': 'Shoulders - Reps + Form',
+      'progress': 0.00,
+      'schedule': [false, false, false, false, false, false, false],
+      'image': 'lib/images/Muscular Workout.jpeg',
+    },
+    {
       'title': 'Squats Counter',
       'subtitle': 'Lower Body - Reps + Form',
       'progress': 0.00,
@@ -63,7 +71,15 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
       'title': 'Muscular Workout',
       'subtitle': 'Upper Body - Low',
       'progress': 0.75,
-      'schedule': [true, false, true, true, false, false, false], // S M T W T F S
+      'schedule': [
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+      ], // S M T W T F S
       'image': 'lib/images/Muscular Workout.jpeg',
     },
     {
@@ -111,11 +127,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
                 ),
                 itemCount: workouts.length,
                 itemBuilder: (context, index) {
-                  return _buildWorkoutCard(
-                    workouts[index],
-                    width,
-                    height,
-                  );
+                  return _buildWorkoutCard(workouts[index], width, height);
                 },
               ),
             ),
@@ -501,10 +513,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFF1B1D26),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: const Color(0xFF2C2C2E),
-          width: 1,
-        ),
+        border: Border.all(color: const Color(0xFF2C2C2E), width: 1),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -641,6 +650,9 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
                             }
                             if (workout['title'] == 'Lateral Raise Counter') {
                               return const LateralRaiseScreen();
+                            }
+                            if (workout['title'] == 'Shoulder Press Counter') {
+                              return const ShoulderPressScreen();
                             }
                             if (workout['title'] == 'Squats Counter') {
                               return const SquatsScreen();
