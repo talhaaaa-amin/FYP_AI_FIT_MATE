@@ -243,17 +243,21 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
     final lKnee = Offset(lk!.x, lk.y);
     final rKnee = Offset(rk!.x, rk.y);
 
-    final lElev = PoseMath.calculateAngle(lElbow, lShoulder, lHip);
-    final rElev = PoseMath.calculateAngle(rElbow, rShoulder, rHip);
+    final lElev = PoseMath.calculateAngle(lHip, lElbow, lShoulder);
+    final rElev = PoseMath.calculateAngle(rHip, rElbow, rShoulder);
 
-    final lElbowAngle = PoseMath.calculateAngle(lShoulder, lElbow, lWrist);
-    final rElbowAngle = PoseMath.calculateAngle(rShoulder, rElbow, rWrist);
+    final lElbowAngle = PoseMath.calculateAngle(lShoulder, lWrist, lElbow);
+    final rElbowAngle = PoseMath.calculateAngle(rShoulder, rWrist, rElbow);
 
     final shoulderMid = _mid(lShoulder, rShoulder);
     final hipMid = _mid(lHip, rHip);
-    final kneeMid = _mid(lKnee, rKnee);
+    final verticalPoint = Offset(hipMid.dx, hipMid.dy + 100);
 
-    final torsoAngle = PoseMath.calculateAngle(shoulderMid, hipMid, kneeMid);
+    final torsoAngle = PoseMath.calculateAngle(
+      shoulderMid,
+      verticalPoint,
+      hipMid,
+    );
 
     return _LateralRaiseMetrics(
       lElev: lElev,
