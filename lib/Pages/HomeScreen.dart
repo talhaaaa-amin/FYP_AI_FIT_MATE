@@ -1,6 +1,4 @@
 import "package:flutter/material.dart";
-import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
-import '../components/topSnackBar.dart';
 import 'CameraScreen.dart';
 
 
@@ -8,7 +6,7 @@ import 'CameraScreen.dart';
 class HomeScreen extends StatefulWidget {
   final TabController tabController;
 
-  const HomeScreen({Key? key, required this.tabController}) : super(key: key);
+  const HomeScreen({super.key, required this.tabController});
 
   @override
   State<HomeScreen> createState() => _HomeScreen();
@@ -553,7 +551,7 @@ class _HomeScreen extends State<HomeScreen> {
               height: height,
             ),
           );
-        }).toList(),
+        }),
       ],
     );
   }

@@ -1,3 +1,5 @@
+// ignore_for_file: unused_import
+
 import 'package:ai_fitmate/Pages/GettingStarted2.dart';
 import 'package:ai_fitmate/Pages/MainScreen.dart';
 import 'package:ai_fitmate/Pages/Login.dart';
@@ -7,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'Pages/GettingStarted.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const MyApp());
 }
 

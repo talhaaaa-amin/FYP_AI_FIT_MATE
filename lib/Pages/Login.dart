@@ -1,4 +1,3 @@
-import 'package:ai_fitmate/Pages/HomeScreen.dart';
 import 'package:ai_fitmate/Pages/MainScreen.dart';
 import 'package:ai_fitmate/Pages/SignUp.dart';
 import 'package:ai_fitmate/components/topSnackBar.dart';
@@ -7,7 +6,7 @@ import 'package:ai_fitmate/utils/prefs.dart';
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 
 class Login extends StatefulWidget {
-  const Login({Key? key}) : super(key: key);
+  const Login({super.key});
 
   @override
   State<Login> createState() => _LoginState();
@@ -240,7 +239,7 @@ class _LoginState extends State<Login> {
                                             _rememberMe = value ?? false;
                                           });
                                         },
-                                        fillColor: MaterialStateProperty.all(
+                                        fillColor: WidgetStateProperty.all(
                                           const Color(0xFF2C2C2E),
                                         ),
                                         checkColor: const Color(0xFFCDFF00),

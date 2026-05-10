@@ -1,4 +1,3 @@
-import 'package:ai_fitmate/Pages/GettingStarted.dart';
 import 'package:ai_fitmate/Pages/Login.dart';
 import 'package:ai_fitmate/Pages/SignUp.dart';
 import 'package:flutter/material.dart';

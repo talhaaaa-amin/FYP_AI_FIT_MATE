@@ -7,10 +7,10 @@ class MealsScreen extends StatefulWidget {
   final GlobalKey<AIChatbotScreenState>? aiChatbotKey;
 
   const MealsScreen({
-    Key? key,
+    super.key,
     this.tabController,
     this.aiChatbotKey,
-  }) : super(key: key);
+  });
 
   @override
   State<MealsScreen> createState() => _MealsScreenState();

@@ -5,7 +5,7 @@ import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 
 
 class SignUp extends StatefulWidget {
-  const SignUp({Key? key}) : super(key: key);
+  const SignUp({super.key});
 
   @override
   State<SignUp> createState() => _SignUpScreenState();
@@ -228,8 +228,7 @@ class _SignUpScreenState extends State<SignUp> {
               onPrimary: Colors.black,
               surface: Color(0xFF1C1C1E),
               onSurface: Colors.white,
-            ),
-            dialogBackgroundColor: const Color(0xFF1C1C1E),
+            ), dialogTheme: DialogThemeData(backgroundColor: const Color(0xFF1C1C1E)),
           ),
           child: child!,
         );
