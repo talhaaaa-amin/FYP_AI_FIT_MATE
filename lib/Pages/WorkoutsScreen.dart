@@ -3,6 +3,9 @@ import 'CameraScreen.dart';
 import 'LateralRaiseScreen.dart';
 import 'PlankPoseCorrectorScreen.dart';
 import 'PushupScreen.dart';
+import 'SquatsScreen.dart';
+import 'HighKneesScreen.dart';
+import 'BicepCurlsScreen.dart';
 
 class WorkoutsScreen extends StatefulWidget {
   const WorkoutsScreen({super.key});
@@ -34,6 +37,27 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
       'progress': 0.00,
       'schedule': [false, false, false, false, false, false, false],
       'image': 'lib/images/Power Yoga Workout.jpeg',
+    },
+    {
+      'title': 'Squats Counter',
+      'subtitle': 'Lower Body - Reps + Form',
+      'progress': 0.00,
+      'schedule': [false, false, false, false, false, false, false],
+      'image': 'lib/images/Power Yoga Workout.jpeg',
+    },
+    {
+      'title': 'High Knees Counter',
+      'subtitle': 'Cardio - Reps + Form',
+      'progress': 0.00,
+      'schedule': [false, false, false, false, false, false, false],
+      'image': 'lib/images/HIIT Adaptive Training.jpeg',
+    },
+    {
+      'title': 'Bicep Curls Counter',
+      'subtitle': 'Arms - Reps + Form',
+      'progress': 0.00,
+      'schedule': [false, false, false, false, false, false, false],
+      'image': 'lib/images/Muscular Workout.jpeg',
     },
     {
       'title': 'Muscular Workout',
@@ -347,7 +371,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
                     width: double.infinity,
                     height: height * 0.25,
                     fit: BoxFit.cover,
-                  )
+                  ),
                 ),
                 SizedBox(height: height * 0.02),
                 Text(
@@ -618,6 +642,15 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
                             if (workout['title'] == 'Lateral Raise Counter') {
                               return const LateralRaiseScreen();
                             }
+                            if (workout['title'] == 'Squats Counter') {
+                              return const SquatsScreen();
+                            }
+                            if (workout['title'] == 'High Knees Counter') {
+                              return const HighKneesScreen();
+                            }
+                            if (workout['title'] == 'Bicep Curls Counter') {
+                              return const BicepCurlsScreen();
+                            }
                             return CameraScreen(workoutName: workout['title']);
                           },
                         ),
@@ -662,4 +695,3 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
     );
   }
 }
-
