@@ -4,6 +4,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 
 import '../utils/plank_analyzer.dart';
 import '../utils/pose_math.dart';
@@ -31,6 +32,9 @@ class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
 
   late final PoseDetector _poseDetector;
   final PlankAnalyzer _plankAnalyzer = PlankAnalyzer();
+  late final FlutterTts _flutterTts;
+  DateTime? _lastSpeechTime;
+  static const int _speechCooldownMs = 2500;
 
   bool _isDetecting = false;
   DateTime? _lastFrameTs;
@@ -44,13 +48,35 @@ class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
   String _fallbackStatus = 'Point the camera at your body';
   Color _fallbackColor = Colors.white;
 
+  void _speak(String text) async {
+    if (text == 'Waiting...' ||
+        text == 'Perfect Form' ||
+        text.startsWith('Point'))
+      return;
+    final now = DateTime.now();
+    if (_lastSpeechTime == null ||
+        now.difference(_lastSpeechTime!).inMilliseconds > _speechCooldownMs) {
+      _lastSpeechTime = now;
+      await _flutterTts.speak(text);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     _poseDetector = PoseDetector(
       options: PoseDetectorOptions(mode: PoseDetectionMode.stream),
     );
+    _flutterTts = FlutterTts();
+    _initTts();
     _initializeCamera();
+  }
+
+  Future<void> _initTts() async {
+    await _flutterTts.setLanguage("en-US");
+    await _flutterTts.setSpeechRate(0.5);
+    await _flutterTts.setVolume(1.0);
+    await _flutterTts.awaitSpeakCompletion(false);
   }
 
   Future<void> _initializeCamera() async {
@@ -180,6 +206,8 @@ class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
 
           if (!result.isBad) {
             _timeHeldSeconds += dt;
+          } else {
+            _speak(result.status);
           }
 
           setState(() {
