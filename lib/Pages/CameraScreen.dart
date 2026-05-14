@@ -111,7 +111,8 @@ class _CameraScreenState extends State<CameraScreen> {
     final height = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
       body: _isInitialized && _controller != null
           ? Stack(
               children: [
@@ -120,8 +121,8 @@ class _CameraScreenState extends State<CameraScreen> {
                   child: FittedBox(
                     fit: BoxFit.cover,
                     child: SizedBox(
-                      width: 100,
-                      height: 100 / _controller!.value.aspectRatio,
+                      width: width,
+                      height: width / _controller!.value.aspectRatio,
                       child: CameraPreview(_controller!),
                     ),
                   ),

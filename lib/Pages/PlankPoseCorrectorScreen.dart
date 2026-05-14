@@ -413,7 +413,8 @@ class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
     final color = _latest?.color ?? _fallbackColor;
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: _isInitialized && _controller != null && !_isSwitchingCamera
             ? Stack(
@@ -454,16 +455,7 @@ class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
                     right: 0,
                     child: Container(
                       padding: EdgeInsets.all(width * 0.04),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.black.withValues(alpha: 0.7),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
+                      color: Colors.transparent,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -494,16 +486,7 @@ class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
                     right: 0,
                     child: Container(
                       padding: EdgeInsets.all(width * 0.05),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
-                          colors: [
-                            Colors.black.withValues(alpha: 0.85),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
+                      color: Colors.transparent,
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
