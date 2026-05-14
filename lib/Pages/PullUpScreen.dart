@@ -498,9 +498,12 @@ class PosePainter extends CustomPainter {
     drawSafeLine(rightElbow, rightWrist);
 
     final allJoints = [
-      leftShoulder, rightShoulder,
-      leftElbow, rightElbow,
-      leftWrist, rightWrist,
+      leftShoulder,
+      rightShoulder,
+      leftElbow,
+      rightElbow,
+      leftWrist,
+      rightWrist,
     ];
 
     for (final pt in allJoints) {
