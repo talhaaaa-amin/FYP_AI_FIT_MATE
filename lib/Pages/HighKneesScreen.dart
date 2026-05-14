@@ -60,6 +60,11 @@ class _HighKneesScreenState extends State<HighKneesScreen> {
   @override
   void initState() {
     super.initState();
+    // Lock orientation to landscape (horizontal)
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeRight,
+      DeviceOrientation.landscapeLeft,
+    ]);
     _poseDetector = PoseDetector(
       options: PoseDetectorOptions(mode: PoseDetectionMode.stream),
     );
@@ -91,7 +96,9 @@ class _HighKneesScreenState extends State<HighKneesScreen> {
         camera,
         ResolutionPreset.low,
         enableAudio: false,
-        imageFormatGroup: Platform.isAndroid ? ImageFormatGroup.nv21 : ImageFormatGroup.bgra8888,
+        imageFormatGroup: Platform.isAndroid
+            ? ImageFormatGroup.nv21
+            : ImageFormatGroup.bgra8888,
       );
 
       await _controller!.initialize();
@@ -106,7 +113,9 @@ class _HighKneesScreenState extends State<HighKneesScreen> {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         const SnackBar(
-          content: Text('Camera permission required. Please enable in settings.'),
+          content: Text(
+            'Camera permission required. Please enable in settings.',
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -152,7 +161,9 @@ class _HighKneesScreenState extends State<HighKneesScreen> {
       next,
       ResolutionPreset.low,
       enableAudio: false,
-      imageFormatGroup: Platform.isAndroid ? ImageFormatGroup.nv21 : ImageFormatGroup.bgra8888,
+      imageFormatGroup: Platform.isAndroid
+          ? ImageFormatGroup.nv21
+          : ImageFormatGroup.bgra8888,
     );
 
     await _controller!.initialize();
@@ -247,13 +258,23 @@ class _HighKneesScreenState extends State<HighKneesScreen> {
     final rKnee = pose.landmarks[PoseLandmarkType.rightKnee];
     final rAnkle = pose.landmarks[PoseLandmarkType.rightAnkle];
 
-    if (lSh == null || lHip == null || lKnee == null || lAnkle == null ||
-        rSh == null || rHip == null || rKnee == null || rAnkle == null) {
+    if (lSh == null ||
+        lHip == null ||
+        lKnee == null ||
+        lAnkle == null ||
+        rSh == null ||
+        rHip == null ||
+        rKnee == null ||
+        rAnkle == null) {
       return null;
     }
 
-    if (lSh.likelihood < 0.5 || lHip.likelihood < 0.5 || lKnee.likelihood < 0.5 ||
-        rSh.likelihood < 0.5 || rHip.likelihood < 0.5 || rKnee.likelihood < 0.5) {
+    if (lSh.likelihood < 0.5 ||
+        lHip.likelihood < 0.5 ||
+        lKnee.likelihood < 0.5 ||
+        rSh.likelihood < 0.5 ||
+        rHip.likelihood < 0.5 ||
+        rKnee.likelihood < 0.5) {
       return null;
     }
 
@@ -269,21 +290,51 @@ class _HighKneesScreenState extends State<HighKneesScreen> {
     double rawRightAngle = PoseMath.calculateAngle(rShPt, rKneePt, rHipPt);
 
     final double alpha = 0.4;
-    _smoothLeftAngle = _smoothLeftAngle != null ? (alpha * rawLeftAngle + (1 - alpha) * _smoothLeftAngle!) : rawLeftAngle;
-    _smoothRightAngle = _smoothRightAngle != null ? (alpha * rawRightAngle + (1 - alpha) * _smoothRightAngle!) : rawRightAngle;
+    _smoothLeftAngle = _smoothLeftAngle != null
+        ? (alpha * rawLeftAngle + (1 - alpha) * _smoothLeftAngle!)
+        : rawLeftAngle;
+    _smoothRightAngle = _smoothRightAngle != null
+        ? (alpha * rawRightAngle + (1 - alpha) * _smoothRightAngle!)
+        : rawRightAngle;
 
-    final leftKneeBend3D = PoseMath.calculateAngle3D(lHip.x, lHip.y, lHip.z, lKnee.x, lKnee.y, lKnee.z, lAnkle.x, lAnkle.y, lAnkle.z);
-    final rightKneeBend3D = PoseMath.calculateAngle3D(rHip.x, rHip.y, rHip.z, rKnee.x, rKnee.y, rKnee.z, rAnkle.x, rAnkle.y, rAnkle.z);
+    final leftKneeBend3D = PoseMath.calculateAngle3D(
+      lHip.x,
+      lHip.y,
+      lHip.z,
+      lKnee.x,
+      lKnee.y,
+      lKnee.z,
+      lAnkle.x,
+      lAnkle.y,
+      lAnkle.z,
+    );
+    final rightKneeBend3D = PoseMath.calculateAngle3D(
+      rHip.x,
+      rHip.y,
+      rHip.z,
+      rKnee.x,
+      rKnee.y,
+      rKnee.z,
+      rAnkle.x,
+      rAnkle.y,
+      rAnkle.z,
+    );
 
     final midShPt = Offset((lSh.x + rSh.x) / 2, (lSh.y + rSh.y) / 2);
     final midHipPt = Offset((lHip.x + rHip.x) / 2, (lHip.y + rHip.y) / 2);
-    final torsoLateralLean = PoseMath.calculateAngle(midShPt, Offset(midHipPt.dx, 0), midHipPt);
+    final torsoLateralLean = PoseMath.calculateAngle(
+      midShPt,
+      Offset(midHipPt.dx, 0),
+      midHipPt,
+    );
 
     final midShZ = (lSh.z + rSh.z) / 2.0;
     final midHipZ = (lHip.z + rHip.z) / 2.0;
 
     final torsoLength = (midHipPt.dy - midShPt.dy).abs();
-    final torsoBackwardLeanZ = torsoLength > 0 ? (midShZ - midHipZ) / torsoLength : 0.0;
+    final torsoBackwardLeanZ = torsoLength > 0
+        ? (midShZ - midHipZ) / torsoLength
+        : 0.0;
 
     return _HighKneesMetrics(
       leftAngle: _smoothLeftAngle!,
@@ -305,13 +356,15 @@ class _HighKneesScreenState extends State<HighKneesScreen> {
     if (Platform.isIOS) {
       rotation = InputImageRotationValue.fromRawValue(sensorOrientation);
     } else if (Platform.isAndroid) {
-      var rotationCompensation = _orientations[_controller!.value.deviceOrientation];
+      var rotationCompensation =
+          _orientations[_controller!.value.deviceOrientation];
       if (rotationCompensation == null) return null;
 
       if (camera.lensDirection == CameraLensDirection.front) {
         rotationCompensation = (sensorOrientation + rotationCompensation) % 360;
       } else {
-        rotationCompensation = (sensorOrientation - rotationCompensation + 360) % 360;
+        rotationCompensation =
+            (sensorOrientation - rotationCompensation + 360) % 360;
       }
       rotation = InputImageRotationValue.fromRawValue(rotationCompensation);
     }
@@ -351,6 +404,11 @@ class _HighKneesScreenState extends State<HighKneesScreen> {
     } catch (_) {}
     oldController?.dispose();
     _poseDetector.close();
+    // Restore orientation to portrait
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     super.dispose();
   }
 
@@ -375,7 +433,7 @@ class _HighKneesScreenState extends State<HighKneesScreen> {
         child: _isInitialized && _controller != null && !_isSwitchingCamera
             ? Stack(
                 children: [
-                   Positioned.fill(
+                  Positioned.fill(
                     child: FittedBox(
                       fit: BoxFit.cover,
                       alignment: Alignment.center,
@@ -395,7 +453,8 @@ class _HighKneesScreenState extends State<HighKneesScreen> {
                                   statusColor: color,
                                   imageSize: _currentImageSize!,
                                   rotation: _currentImageRotation!,
-                                  lensDirection: _controller!.description.lensDirection,
+                                  lensDirection:
+                                      _controller!.description.lensDirection,
                                   leftAngle: _latest?.leftAngle,
                                   rightAngle: _latest?.rightAngle,
                                 ),
@@ -496,7 +555,8 @@ class _HighKneesScreenState extends State<HighKneesScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.baseline,
                                   textBaseline: TextBaseline.alphabetic,
                                   children: [
                                     const Text(
@@ -515,7 +575,7 @@ class _HighKneesScreenState extends State<HighKneesScreen> {
                                         fontWeight: FontWeight.w900,
                                       ),
                                     ),
-                                  ]
+                                  ],
                                 ),
                                 const SizedBox(height: 6),
                                 Row(
@@ -699,10 +759,14 @@ class PosePainter extends CustomPainter {
     drawSafeLine(rightKnee, rightAnkle);
 
     final allJoints = [
-      leftShoulder, rightShoulder,
-      leftHip, rightHip,
-      leftKnee, rightKnee,
-      leftAnkle, rightAnkle,
+      leftShoulder,
+      rightShoulder,
+      leftHip,
+      rightHip,
+      leftKnee,
+      rightKnee,
+      leftAnkle,
+      rightAnkle,
     ];
 
     for (final pt in allJoints) {
@@ -746,4 +810,3 @@ class PosePainter extends CustomPainter {
         oldDelegate.lensDirection != lensDirection;
   }
 }
-

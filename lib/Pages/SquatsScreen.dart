@@ -64,6 +64,11 @@ class _SquatsScreenState extends State<SquatsScreen> {
   @override
   void initState() {
     super.initState();
+    // Lock orientation to landscape (horizontal)
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeRight,
+      DeviceOrientation.landscapeLeft,
+    ]);
     _poseDetector = PoseDetector(
       options: PoseDetectorOptions(mode: PoseDetectionMode.stream),
     );
@@ -95,7 +100,9 @@ class _SquatsScreenState extends State<SquatsScreen> {
         camera,
         ResolutionPreset.low,
         enableAudio: false,
-        imageFormatGroup: Platform.isAndroid ? ImageFormatGroup.nv21 : ImageFormatGroup.bgra8888,
+        imageFormatGroup: Platform.isAndroid
+            ? ImageFormatGroup.nv21
+            : ImageFormatGroup.bgra8888,
       );
 
       await _controller!.initialize();
@@ -110,7 +117,9 @@ class _SquatsScreenState extends State<SquatsScreen> {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         const SnackBar(
-          content: Text('Camera permission required. Please enable in settings.'),
+          content: Text(
+            'Camera permission required. Please enable in settings.',
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -159,7 +168,9 @@ class _SquatsScreenState extends State<SquatsScreen> {
       next,
       ResolutionPreset.low,
       enableAudio: false,
-      imageFormatGroup: Platform.isAndroid ? ImageFormatGroup.nv21 : ImageFormatGroup.bgra8888,
+      imageFormatGroup: Platform.isAndroid
+          ? ImageFormatGroup.nv21
+          : ImageFormatGroup.bgra8888,
     );
 
     await _controller!.initialize();
@@ -256,9 +267,18 @@ class _SquatsScreenState extends State<SquatsScreen> {
     _useLeft = useLeft;
 
     final shoulder = useLeft ? leftShoulder : rightShoulder;
-    final hip = pose.landmarks[useLeft ? PoseLandmarkType.leftHip : PoseLandmarkType.rightHip];
-    final knee = pose.landmarks[useLeft ? PoseLandmarkType.leftKnee : PoseLandmarkType.rightKnee];
-    final ankle = pose.landmarks[useLeft ? PoseLandmarkType.leftAnkle : PoseLandmarkType.rightAnkle];
+    final hip =
+        pose.landmarks[useLeft
+            ? PoseLandmarkType.leftHip
+            : PoseLandmarkType.rightHip];
+    final knee =
+        pose.landmarks[useLeft
+            ? PoseLandmarkType.leftKnee
+            : PoseLandmarkType.rightKnee];
+    final ankle =
+        pose.landmarks[useLeft
+            ? PoseLandmarkType.leftAnkle
+            : PoseLandmarkType.rightAnkle];
 
     if (shoulder == null || hip == null || knee == null || ankle == null) {
       return null;
@@ -277,11 +297,25 @@ class _SquatsScreenState extends State<SquatsScreen> {
     final kneePt = Offset(knee.x, knee.y);
     final anklePt = Offset(ankle.x, ankle.y);
 
-    double hipVertAngle = PoseMath.calculateAngle(shoulderPt, Offset(hipPt.dx, 0), hipPt);
-    double kneeVertAngle = PoseMath.calculateAngle(hipPt, Offset(kneePt.dx, 0), kneePt);
-    double ankleVertAngle = PoseMath.calculateAngle(kneePt, Offset(anklePt.dx, 0), anklePt);
+    double hipVertAngle = PoseMath.calculateAngle(
+      shoulderPt,
+      Offset(hipPt.dx, 0),
+      hipPt,
+    );
+    double kneeVertAngle = PoseMath.calculateAngle(
+      hipPt,
+      Offset(kneePt.dx, 0),
+      kneePt,
+    );
+    double ankleVertAngle = PoseMath.calculateAngle(
+      kneePt,
+      Offset(anklePt.dx, 0),
+      anklePt,
+    );
 
-    if (_lastHipAngle != null && _lastKneeAngle != null && _lastAnkleAngle != null) {
+    if (_lastHipAngle != null &&
+        _lastKneeAngle != null &&
+        _lastAnkleAngle != null) {
       if ((hipVertAngle - _lastHipAngle!).abs() > 50 ||
           (kneeVertAngle - _lastKneeAngle!).abs() > 50 ||
           (ankleVertAngle - _lastAnkleAngle!).abs() > 50) {
@@ -325,13 +359,15 @@ class _SquatsScreenState extends State<SquatsScreen> {
     if (Platform.isIOS) {
       rotation = InputImageRotationValue.fromRawValue(sensorOrientation);
     } else if (Platform.isAndroid) {
-      var rotationCompensation = _orientations[_controller!.value.deviceOrientation];
+      var rotationCompensation =
+          _orientations[_controller!.value.deviceOrientation];
       if (rotationCompensation == null) return null;
 
       if (camera.lensDirection == CameraLensDirection.front) {
         rotationCompensation = (sensorOrientation + rotationCompensation) % 360;
       } else {
-        rotationCompensation = (sensorOrientation - rotationCompensation + 360) % 360;
+        rotationCompensation =
+            (sensorOrientation - rotationCompensation + 360) % 360;
       }
       rotation = InputImageRotationValue.fromRawValue(rotationCompensation);
     }
@@ -371,6 +407,11 @@ class _SquatsScreenState extends State<SquatsScreen> {
     } catch (_) {}
     oldController?.dispose();
     _poseDetector.close();
+    // Restore orientation to portrait
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     super.dispose();
   }
 
@@ -414,7 +455,8 @@ class _SquatsScreenState extends State<SquatsScreen> {
                                   statusColor: color,
                                   imageSize: _currentImageSize!,
                                   rotation: _currentImageRotation!,
-                                  lensDirection: _controller!.description.lensDirection,
+                                  lensDirection:
+                                      _controller!.description.lensDirection,
                                   hipAngle: _latest?.hipVertAngle,
                                   kneeAngle: _latest?.kneeVertAngle,
                                   ankleAngle: _latest?.ankleVertAngle,
@@ -684,10 +726,14 @@ class PosePainter extends CustomPainter {
     drawSafeLine(rightKnee, rightAnkle);
 
     final allJoints = [
-      leftShoulder, rightShoulder,
-      leftHip, rightHip,
-      leftKnee, rightKnee,
-      leftAnkle, rightAnkle,
+      leftShoulder,
+      rightShoulder,
+      leftHip,
+      rightHip,
+      leftKnee,
+      rightKnee,
+      leftAnkle,
+      rightAnkle,
     ];
 
     for (final pt in allJoints) {

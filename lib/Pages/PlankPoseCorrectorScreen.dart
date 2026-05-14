@@ -65,6 +65,11 @@ class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
   @override
   void initState() {
     super.initState();
+    // Lock orientation to landscape (horizontal)
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeRight,
+      DeviceOrientation.landscapeLeft,
+    ]);
     _poseDetector = PoseDetector(
       options: PoseDetectorOptions(mode: PoseDetectionMode.stream),
     );
@@ -391,6 +396,11 @@ class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
     } catch (_) {}
     oldController?.dispose();
     _poseDetector.close();
+    // Restore orientation to portrait
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     super.dispose();
   }
 

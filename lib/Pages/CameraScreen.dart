@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:camera/camera.dart';
 
 class CameraScreen extends StatefulWidget {
@@ -19,6 +20,11 @@ class _CameraScreenState extends State<CameraScreen> {
   @override
   void initState() {
     super.initState();
+    // Lock orientation to landscape (horizontal)
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeRight,
+      DeviceOrientation.landscapeLeft,
+    ]);
     _initializeCamera();
   }
 
@@ -51,7 +57,9 @@ class _CameraScreenState extends State<CameraScreen> {
       if (mounted) {
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(
           const SnackBar(
-            content: Text('Camera permission required. Please enable in settings.'),
+            content: Text(
+              'Camera permission required. Please enable in settings.',
+            ),
             backgroundColor: Colors.red,
           ),
         );
@@ -65,6 +73,11 @@ class _CameraScreenState extends State<CameraScreen> {
   @override
   void dispose() {
     _controller?.dispose();
+    // Restore orientation to portrait
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     super.dispose();
   }
 
@@ -244,9 +257,15 @@ class _CameraScreenState extends State<CameraScreen> {
                                     width: width * 0.14,
                                     height: width * 0.14,
                                     decoration: BoxDecoration(
-                                      color: _isRecording ? Colors.red : const Color(0xFFCDFF00),
-                                      shape: _isRecording ? BoxShape.rectangle : BoxShape.circle,
-                                      borderRadius: _isRecording ? BorderRadius.circular(8) : null,
+                                      color: _isRecording
+                                          ? Colors.red
+                                          : const Color(0xFFCDFF00),
+                                      shape: _isRecording
+                                          ? BoxShape.rectangle
+                                          : BoxShape.circle,
+                                      borderRadius: _isRecording
+                                          ? BorderRadius.circular(8)
+                                          : null,
                                     ),
                                   ),
                                 ),
@@ -265,9 +284,7 @@ class _CameraScreenState extends State<CameraScreen> {
                 // Overlay guides for posture
                 if (!_isRecording)
                   Positioned.fill(
-                    child: CustomPaint(
-                      painter: PostureGuidePainter(),
-                    ),
+                    child: CustomPaint(painter: PostureGuidePainter()),
                   ),
               ],
             )
@@ -350,4 +367,3 @@ class PostureGuidePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
-

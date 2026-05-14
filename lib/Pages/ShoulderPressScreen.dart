@@ -64,6 +64,11 @@ class _ShoulderPressScreenState extends State<ShoulderPressScreen> {
   @override
   void initState() {
     super.initState();
+    // Lock orientation to landscape (horizontal)
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeRight,
+      DeviceOrientation.landscapeLeft,
+    ]);
     _poseDetector = PoseDetector(
       options: PoseDetectorOptions(mode: PoseDetectionMode.stream),
     );
@@ -280,7 +285,6 @@ class _ShoulderPressScreenState extends State<ShoulderPressScreen> {
     final lHip = Offset(lh!.x, lh.y);
     final rHip = Offset(rh!.x, rh.y);
 
-
     final lElev = PoseMath.calculateAngle(lHip, lElbow, lShoulder);
     final rElev = PoseMath.calculateAngle(rHip, rElbow, rShoulder);
 
@@ -367,6 +371,11 @@ class _ShoulderPressScreenState extends State<ShoulderPressScreen> {
     } catch (_) {}
     oldController?.dispose();
     _poseDetector.close();
+    // Restore orientation to portrait
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     super.dispose();
   }
 

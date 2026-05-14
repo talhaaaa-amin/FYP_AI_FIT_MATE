@@ -45,6 +45,11 @@ class _TricepsDipsScreenState extends State<TricepsDipsScreen> {
   @override
   void initState() {
     super.initState();
+    // Lock orientation to landscape (horizontal)
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeRight,
+      DeviceOrientation.landscapeLeft,
+    ]);
     _repsNotifier = ValueNotifier(0);
     _statusNotifier = ValueNotifier('Initializing...');
     _statusColorNotifier = ValueNotifier(Colors.white);
@@ -384,6 +389,11 @@ class _TricepsDipsScreenState extends State<TricepsDipsScreen> {
   @override
   void dispose() {
     _poseDetector.close();
+    // Restore orientation to portrait
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     _controller?.dispose();
     _repsNotifier.dispose();
     _statusNotifier.dispose();

@@ -64,6 +64,11 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
   @override
   void initState() {
     super.initState();
+    // Lock orientation to landscape (horizontal)
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeRight,
+      DeviceOrientation.landscapeLeft,
+    ]);
     _poseDetector = PoseDetector(
       options: PoseDetectorOptions(mode: PoseDetectionMode.stream),
     );
@@ -366,6 +371,11 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
     } catch (_) {}
     oldController?.dispose();
     _poseDetector.close();
+    // Restore orientation to portrait
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     super.dispose();
   }
 
@@ -382,10 +392,7 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
-        child:
-            _isInitialized &&
-                _controller != null &&
-                !_isSwitchingCamera
+        child: _isInitialized && _controller != null && !_isSwitchingCamera
             ? Stack(
                 children: [
                   Positioned.fill(
