@@ -28,6 +28,7 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
   CameraController? _controller;
   List<CameraDescription>? _cameras;
   bool _isInitialized = false;
+  bool _isSwitchingCamera = false;
 
   late final PoseDetector _poseDetector;
   final LateralRaiseAnalyzer _analyzer = LateralRaiseAnalyzer();
@@ -125,6 +126,12 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
 
   Future<void> _toggleCamera() async {
     if (_cameras == null || _cameras!.length < 2 || _controller == null) return;
+    if (_isSwitchingCamera) return; // Prevent concurrent camera switches
+
+    _isSwitchingCamera = true;
+    if (mounted) {
+      setState(() {});
+    }
 
     final current = _controller!.description;
     final next = _cameras!.firstWhere(
@@ -159,6 +166,7 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
     await _controller!.initialize();
     await _controller!.startImageStream(_processCameraImage);
 
+    _isSwitchingCamera = false;
     if (!mounted) return;
     setState(() {});
   }
@@ -377,7 +385,7 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
         child:
             _isInitialized &&
                 _controller != null &&
-                _controller!.value.isInitialized
+                !_isSwitchingCamera
             ? Stack(
                 children: [
                   Positioned.fill(

@@ -37,6 +37,7 @@ class _PullUpScreenState extends State<PullUpScreen> {
   CameraController? _controller;
   List<CameraDescription>? _cameras;
   bool _isInitialized = false;
+  bool _isSwitchingCamera = false;
   bool _isDetecting = false;
 
   Pose? _currentPose;
@@ -200,7 +201,7 @@ class _PullUpScreenState extends State<PullUpScreen> {
     }
 
     // Convert to Offsets
-    final nosePt = Offset(nose!.x, nose.y);
+    final nosePt = Offset(nose?.x ?? 0, nose?.y ?? 0);
     final lsPt = Offset(ls!.x, ls.y);
     final rsPt = Offset(rs!.x, rs.y);
     final lePt = Offset(le!.x, le.y);
@@ -235,7 +236,7 @@ class _PullUpScreenState extends State<PullUpScreen> {
       noseY: nosePt.dy,
       leftWristY: lwPt.dy,
       rightWristY: rwPt.dy,
-      noseVisible: nose.likelihood >= _minLandmarkConfidence,
+      noseVisible: nose != null && nose.likelihood >= _minLandmarkConfidence,
     );
 
     if (result.isBadForm ||

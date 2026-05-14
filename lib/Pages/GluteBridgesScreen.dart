@@ -21,6 +21,7 @@ class _GluteBridgesScreenState extends State<GluteBridgesScreen> {
   CameraController? _controller;
   List<CameraDescription>? _cameras;
   bool _isInitialized = false;
+  bool _isSwitchingCamera = false;
   bool _isDetecting = false;
 
   Pose? _currentPose;

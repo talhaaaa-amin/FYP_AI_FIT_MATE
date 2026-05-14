@@ -29,6 +29,7 @@ class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
   CameraController? _controller;
   List<CameraDescription>? _cameras;
   bool _isInitialized = false;
+  bool _isSwitchingCamera = false;
 
   late final PoseDetector _poseDetector;
   final PlankAnalyzer _plankAnalyzer = PlankAnalyzer();
@@ -126,6 +127,12 @@ class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
 
   Future<void> _toggleCamera() async {
     if (_cameras == null || _cameras!.length < 2 || _controller == null) return;
+    if (_isSwitchingCamera) return; // Prevent concurrent camera switches
+
+    _isSwitchingCamera = true;
+    if (mounted) {
+      setState(() {});
+    }
 
     final current = _controller!.description;
     final next = _cameras!.firstWhere(
@@ -161,6 +168,7 @@ class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
     await _controller!.initialize();
     await _controller!.startImageStream(_processCameraImage);
 
+    _isSwitchingCamera = false;
     if (!mounted) return;
     setState(() {});
   }
@@ -397,7 +405,7 @@ class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
-        child: _isInitialized && _controller != null
+        child: _isInitialized && _controller != null && !_isSwitchingCamera
             ? Stack(
                 children: [
                   Positioned.fill(

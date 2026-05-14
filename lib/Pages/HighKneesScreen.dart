@@ -27,6 +27,7 @@ class _HighKneesScreenState extends State<HighKneesScreen> {
   CameraController? _controller;
   List<CameraDescription>? _cameras;
   bool _isInitialized = false;
+  bool _isSwitchingCamera = false;
 
   late final PoseDetector _poseDetector;
   final HighKneesAnalyzer _analyzer = HighKneesAnalyzer();
@@ -117,6 +118,12 @@ class _HighKneesScreenState extends State<HighKneesScreen> {
 
   Future<void> _toggleCamera() async {
     if (_cameras == null || _cameras!.length < 2 || _controller == null) return;
+    if (_isSwitchingCamera) return; // Prevent concurrent camera switches
+
+    _isSwitchingCamera = true;
+    if (mounted) {
+      setState(() {});
+    }
 
     final current = _controller!.description;
     final next = _cameras!.firstWhere(
@@ -151,6 +158,7 @@ class _HighKneesScreenState extends State<HighKneesScreen> {
     await _controller!.initialize();
     await _controller!.startImageStream(_processCameraImage);
 
+    _isSwitchingCamera = false;
     if (!mounted) return;
     setState(() {});
   }
@@ -364,7 +372,7 @@ class _HighKneesScreenState extends State<HighKneesScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
-        child: _isInitialized && _controller != null
+        child: _isInitialized && _controller != null && !_isSwitchingCamera
             ? Stack(
                 children: [
                    Positioned.fill(
