@@ -315,44 +315,38 @@ class _PullUpScreenState extends State<PullUpScreen> {
 
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
-        title: const Text("Pull-up Form Checker"),
-        backgroundColor: Colors.black,
-      ),
       body: SafeArea(
-        child:
-            _isInitialized && !_isSwitchingCamera &&
-                _controller != null &&
-                _controller!.value.isInitialized
+        child: _isInitialized && _controller != null && !_isSwitchingCamera
             ? Stack(
-                fit: StackFit.expand,
                 children: [
-                  FittedBox(
-                    fit: BoxFit.cover,
-                    alignment: Alignment.center,
-                    child: SizedBox(
-                      width: size.width,
-                      height: size.width / _controller!.value.aspectRatio,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          CameraPreview(_controller!),
-                          if (_currentPose != null)
-                            CustomPaint(
-                              painter: PosePainter(
-                                pose: _currentPose!,
-                                statusColor: Colors.white,
-                                imageSize: Size(
-                                  _currentImageWidth?.toDouble() ?? 0,
-                                  _currentImageHeight?.toDouble() ?? 0,
+                  Positioned.fill(
+                    child: FittedBox(
+                      fit: BoxFit.cover,
+                      alignment: Alignment.center,
+                      child: SizedBox(
+                        width: size.width,
+                        height: size.width / _controller!.value.aspectRatio,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            CameraPreview(_controller!),
+                            if (_currentPose != null)
+                              CustomPaint(
+                                painter: PosePainter(
+                                  pose: _currentPose!,
+                                  statusColor: Colors.white,
+                                  imageSize: Size(
+                                    _currentImageWidth?.toDouble() ?? 0,
+                                    _currentImageHeight?.toDouble() ?? 0,
+                                  ),
+                                  rotation:
+                                      _currentImageRotation ??
+                                      InputImageRotation.rotation0deg,
+                                  lensDirection: _currentLensDirection,
                                 ),
-                                rotation:
-                                    _currentImageRotation ??
-                                    InputImageRotation.rotation0deg,
-                                lensDirection: _currentLensDirection,
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -360,12 +354,7 @@ class _PullUpScreenState extends State<PullUpScreen> {
                     valueListenable: _resultNotifier,
                     builder: (context, result, child) {
                       if (result == null) {
-                        return const Center(
-                          child: Text(
-                            "Move fully into frame",
-                            style: TextStyle(color: Colors.white, fontSize: 18),
-                          ),
-                        );
+                        return const SizedBox.shrink();
                       }
 
                       return Positioned(
@@ -420,17 +409,12 @@ class _PullUpScreenState extends State<PullUpScreen> {
                   ),
                 ],
               )
-            : const Center(child: CircularProgressObserver()),
+            : const Center(
+                child: CircularProgressIndicator(color: Color(0xFFCDFF00)),
+              ),
       ),
     );
   }
-}
-
-class CircularProgressObserver extends StatelessWidget {
-  const CircularProgressObserver({super.key});
-  @override
-  Widget build(BuildContext context) =>
-      const CircularProgressIndicator(color: Colors.white);
 }
 
 class PosePainter extends CustomPainter {

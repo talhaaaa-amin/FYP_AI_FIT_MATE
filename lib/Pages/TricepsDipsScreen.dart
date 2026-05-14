@@ -394,160 +394,168 @@ class _TricepsDipsScreenState extends State<TricepsDipsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final height = MediaQuery.of(context).size.height;
+    final size = MediaQuery.of(context).size;
+    final width = size.width;
 
     return Scaffold(
       backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-          if (_isInitialized && _controller != null && !_isSwitchingCamera)
-            SizedBox(
-              width: width,
-              height: height,
-              child: Stack(
-                fit: StackFit.expand,
+      body: SafeArea(
+        child: _isInitialized && _controller != null && !_isSwitchingCamera
+            ? Stack(
                 children: [
-                  CameraPreview(_controller!),
-                  if (_currentPose != null)
-                    Positioned.fill(
-                      child: CustomPaint(
-                        painter: PosePainter(
-                          pose: _currentPose!,
-                          statusColor: _statusColorNotifier.value,
-                          imageSize: Size(
-                            _currentImageWidth?.toDouble() ?? 0,
-                            _currentImageHeight?.toDouble() ?? 0,
-                          ),
-                          rotation:
-                              _currentImageRotation ??
-                              InputImageRotation.rotation0deg,
-                          lensDirection: _currentLensDirection,
+                  Positioned.fill(
+                    child: FittedBox(
+                      fit: BoxFit.cover,
+                      alignment: Alignment.center,
+                      child: SizedBox(
+                        width: size.width,
+                        height: size.width / _controller!.value.aspectRatio,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            CameraPreview(_controller!),
+                            if (_currentPose != null)
+                              CustomPaint(
+                                painter: PosePainter(
+                                  pose: _currentPose!,
+                                  statusColor: _statusColorNotifier.value,
+                                  imageSize: Size(
+                                    _currentImageWidth?.toDouble() ?? 0,
+                                    _currentImageHeight?.toDouble() ?? 0,
+                                  ),
+                                  rotation:
+                                      _currentImageRotation ??
+                                      InputImageRotation.rotation0deg,
+                                  lensDirection: _currentLensDirection,
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                     ),
-                ],
-              ),
-            )
-          else
-            Center(
-              child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation(Color(0xFFCDFF00)),
-              ),
-            ),
-          Positioned(
-            top: height * 0.15,
-            right: width * 0.05,
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.black54,
-                shape: BoxShape.circle,
-              ),
-              child: IconButton(
-                icon: Icon(
-                  Icons.flip_camera_ios,
-                  color: Colors.white,
-                  size: width * 0.08,
-                ),
-                onPressed: _toggleCamera,
-              ),
-            ),
-          ),
-          Positioned(
-            top: height * 0.05,
-            left: width * 0.05,
-            right: width * 0.05,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'TRICEPS DIPS',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: width * 0.08,
-                    fontWeight: FontWeight.bold,
                   ),
-                ),
-                ValueListenableBuilder<int>(
-                  valueListenable: _repsNotifier,
-                  builder: (_, reps, __) {
-                    return Text(
-                      'Reps: $reps',
-                      style: TextStyle(
-                        color: Color(0xFFCDFF00),
-                        fontSize: width * 0.06,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    );
-                  },
-                ),
-                ValueListenableBuilder<double>(
-                  valueListenable: _angleNotifier,
-                  builder: (_, angle, __) {
-                    return Text(
-                      'Elbow: ${angle.toStringAsFixed(1)}°',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: width * 0.045,
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-          Positioned(
-            bottom: height * 0.05,
-            left: width * 0.05,
-            right: width * 0.05,
-            child: ValueListenableBuilder<String>(
-              valueListenable: _statusNotifier,
-              builder: (_, status, __) {
-                return ValueListenableBuilder<Color>(
-                  valueListenable: _statusColorNotifier,
-                  builder: (_, statusColor, __) {
-                    return Container(
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: Container(
                       padding: EdgeInsets.all(width * 0.04),
                       decoration: BoxDecoration(
-                        color: statusColor.withValues(alpha: 0.8),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        status,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: width * 0.045,
-                          fontWeight: FontWeight.bold,
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.black.withValues(alpha: 0.7),
+                            Colors.transparent,
+                          ],
                         ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                       ),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-          Positioned(
-            top: height * 0.05,
-            right: width * 0.05,
-            child: GestureDetector(
-              onTap: () => Navigator.pop(context),
-              child: Container(
-                padding: EdgeInsets.all(width * 0.02),
-                decoration: BoxDecoration(
-                  color: Colors.red,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.close,
-                  color: Colors.white,
-                  size: width * 0.06,
-                ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'AI Fitness Trainer - Triceps Dips',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                          IconButton(
+                            icon: Icon(
+                              Icons.close,
+                              color: Colors.white,
+                              size: width * 0.08,
+                            ),
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    child: Container(
+                      padding: EdgeInsets.all(width * 0.05),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                          colors: [
+                            Colors.black.withValues(alpha: 0.85),
+                            Colors.transparent,
+                          ],
+                        ),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'REPS',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                ValueListenableBuilder<int>(
+                                  valueListenable: _repsNotifier,
+                                  builder: (_, reps, __) {
+                                    return Text(
+                                      '$reps',
+                                      style: TextStyle(
+                                        color: Color(0xFFCDFF00),
+                                        fontSize: width * 0.08,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    );
+                                  },
+                                ),
+                                ValueListenableBuilder<String>(
+                                  valueListenable: _statusNotifier,
+                                  builder: (_, status, __) {
+                                    return Text(
+                                      status,
+                                      style: TextStyle(
+                                        color: Colors.white70,
+                                        fontSize: width * 0.045,
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: Colors.black54,
+                              shape: BoxShape.circle,
+                            ),
+                            child: IconButton(
+                              icon: Icon(
+                                Icons.flip_camera_ios,
+                                color: Colors.white,
+                                size: width * 0.08,
+                              ),
+                              onPressed: _toggleCamera,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            : const Center(
+                child: CircularProgressIndicator(color: Color(0xFFCDFF00)),
               ),
-            ),
-          ),
-        ],
       ),
     );
   }
