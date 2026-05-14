@@ -328,9 +328,9 @@ class _PushupScreenState extends State<PushupScreen> {
     final kneePt = Offset(knee!.x, knee.y);
     final anklePt = Offset(ankle!.x, ankle.y);
 
-    final elbowAngle = PoseMath.calculateAngle(shoulderPt, wristPt, elbowPt);
-    final bodyAngle = PoseMath.calculateAngle(shoulderPt, anklePt, hipPt);
-    final kneeAngle = PoseMath.calculateAngle(hipPt, anklePt, kneePt);
+    final elbowAngle = PoseMath.calculateAngle(shoulderPt, elbowPt, wristPt);
+    final bodyAngle = PoseMath.calculateAngle(shoulderPt, hipPt, anklePt);
+    final kneeAngle = PoseMath.calculateAngle(hipPt, kneePt, anklePt);
 
     final bodyLength = (anklePt - shoulderPt).distance;
 

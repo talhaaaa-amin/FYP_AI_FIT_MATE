@@ -331,9 +331,9 @@ class _PlankPoseCorrectorScreenState extends State<PlankPoseCorrectorScreen> {
     final kneePt = Offset(knee!.x, knee.y);
     final anklePt = Offset(ankle!.x, ankle.y);
 
-    final hipAngle = PoseMath.calculateAngle(shoulderPt, anklePt, hipPt);
-    final kneeAngle = PoseMath.calculateAngle(hipPt, anklePt, kneePt);
-    final elbowAngle = PoseMath.calculateAngle(shoulderPt, wristPt, elbowPt);
+    final hipAngle = PoseMath.calculateAngle(shoulderPt, hipPt, anklePt);
+    final kneeAngle = PoseMath.calculateAngle(hipPt, kneePt, anklePt);
+    final elbowAngle = PoseMath.calculateAngle(shoulderPt, elbowPt, wristPt);
 
     return _RawAngles(hip: hipAngle, knee: kneeAngle, elbow: elbowAngle);
   }

@@ -133,16 +133,7 @@ class _CameraScreenState extends State<CameraScreen> {
                   left: 0,
                   right: 0,
                   child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.black.withValues(alpha: 0.7),
-                          Colors.transparent,
-                        ],
-                      ),
-                    ),
+                    color: Colors.transparent,
                     child: SafeArea(
                       bottom: false,
                       child: Padding(
@@ -205,16 +196,7 @@ class _CameraScreenState extends State<CameraScreen> {
                   left: 0,
                   right: 0,
                   child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
-                        colors: [
-                          Colors.black.withValues(alpha: 0.8),
-                          Colors.transparent,
-                        ],
-                      ),
-                    ),
+                    color: Colors.transparent,
                     child: SafeArea(
                       top: false,
                       child: Padding(
