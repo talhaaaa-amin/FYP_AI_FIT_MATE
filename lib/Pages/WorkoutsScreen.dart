@@ -22,7 +22,7 @@ class WorkoutsScreen extends StatefulWidget {
 class _WorkoutsScreenState extends State<WorkoutsScreen> {
   String _searchQuery = "";
   final TextEditingController _searchController = TextEditingController();
-  
+
   @override
   void dispose() {
     _searchController.dispose();
@@ -37,6 +37,11 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
       'progress': 0.00,
       'schedule': [false, false, false, false, false, false, false],
       'image': 'lib/images/MobilityFlow.jpeg',
+      'exercises': [
+        {'name': 'Warm-up', 'details': '5 minutes'},
+        {'name': 'Plank', 'details': '3 sets × 45 seconds'},
+        {'name': 'Cool-down', 'details': '5 minutes'},
+      ],
     },
     {
       'title': 'Pushup Counter',
@@ -44,6 +49,11 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
       'progress': 0.00,
       'schedule': [false, false, false, false, false, false, false],
       'image': 'lib/images/Muscular Workout.jpeg',
+      'exercises': [
+        {'name': 'Warm-up', 'details': '5 minutes'},
+        {'name': 'Push-ups', 'details': '3 sets × 12 reps'},
+        {'name': 'Cool-down', 'details': '5 minutes'},
+      ],
     },
     {
       'title': 'Lateral Raise Counter',
@@ -51,6 +61,11 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
       'progress': 0.00,
       'schedule': [false, false, false, false, false, false, false],
       'image': 'lib/images/Power Yoga Workout.jpeg',
+      'exercises': [
+        {'name': 'Warm-up', 'details': '5 minutes'},
+        {'name': 'Lateral Raises', 'details': '3 sets × 12 reps'},
+        {'name': 'Cool-down', 'details': '5 minutes'},
+      ],
     },
     {
       'title': 'Shoulder Press Counter',
@@ -58,6 +73,11 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
       'progress': 0.00,
       'schedule': [false, false, false, false, false, false, false],
       'image': 'lib/images/Muscular Workout.jpeg',
+      'exercises': [
+        {'name': 'Warm-up', 'details': '5 minutes'},
+        {'name': 'Shoulder Press', 'details': '3 sets × 10 reps'},
+        {'name': 'Cool-down', 'details': '5 minutes'},
+      ],
     },
     {
       'title': 'Squats Counter',
@@ -65,6 +85,11 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
       'progress': 0.00,
       'schedule': [false, false, false, false, false, false, false],
       'image': 'lib/images/Power Yoga Workout.jpeg',
+      'exercises': [
+        {'name': 'Warm-up', 'details': '5 minutes'},
+        {'name': 'Squats', 'details': '3 sets × 15 reps'},
+        {'name': 'Cool-down', 'details': '5 minutes'},
+      ],
     },
     {
       'title': 'High Knees Counter',
@@ -72,6 +97,11 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
       'progress': 0.00,
       'schedule': [false, false, false, false, false, false, false],
       'image': 'lib/images/HIIT Adaptive Training.jpeg',
+      'exercises': [
+        {'name': 'Warm-up', 'details': '5 minutes'},
+        {'name': 'High Knees', 'details': '3 sets × 30 seconds'},
+        {'name': 'Cool-down', 'details': '5 minutes'},
+      ],
     },
     {
       'title': 'Bicep Curls Counter',
@@ -79,6 +109,11 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
       'progress': 0.00,
       'schedule': [false, false, false, false, false, false, false],
       'image': 'lib/images/Muscular Workout.jpeg',
+      'exercises': [
+        {'name': 'Warm-up', 'details': '5 minutes'},
+        {'name': 'Bicep Curls', 'details': '3 sets × 12 reps'},
+        {'name': 'Cool-down', 'details': '5 minutes'},
+      ],
     },
     {
       'title': 'Pull Up Counter',
@@ -86,6 +121,11 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
       'progress': 0.00,
       'schedule': [false, false, false, false, false, false, false],
       'image': 'lib/images/Muscular Workout.jpeg',
+      'exercises': [
+        {'name': 'Warm-up', 'details': '5 minutes'},
+        {'name': 'Pull-ups', 'details': '3 sets × 8 reps'},
+        {'name': 'Cool-down', 'details': '5 minutes'},
+      ],
     },
     {
       'title': 'Crunches Counter',
@@ -93,6 +133,11 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
       'progress': 0.00,
       'schedule': [false, false, false, false, false, false, false],
       'image': 'lib/images/Power Yoga Workout.jpeg',
+      'exercises': [
+        {'name': 'Warm-up', 'details': '5 minutes'},
+        {'name': 'Crunches', 'details': '3 sets × 15 reps'},
+        {'name': 'Cool-down', 'details': '5 minutes'},
+      ],
     },
     {
       'title': 'Triceps Dips Counter',
@@ -100,6 +145,11 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
       'progress': 0.00,
       'schedule': [false, false, false, false, false, false, false],
       'image': 'lib/images/Muscular Workout.jpeg',
+      'exercises': [
+        {'name': 'Warm-up', 'details': '5 minutes'},
+        {'name': 'Triceps Dips', 'details': '3 sets × 10 reps'},
+        {'name': 'Cool-down', 'details': '5 minutes'},
+      ],
     },
     {
       'title': 'Glute Bridges Counter',
@@ -107,8 +157,12 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
       'progress': 0.00,
       'schedule': [false, false, false, false, false, false, false],
       'image': 'lib/images/Power Yoga Workout.jpeg',
+      'exercises': [
+        {'name': 'Warm-up', 'details': '5 minutes'},
+        {'name': 'Glute Bridges', 'details': '3 sets × 15 reps'},
+        {'name': 'Cool-down', 'details': '5 minutes'},
+      ],
     },
-
   ];
 
   final List<String> weekDays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -119,7 +173,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
     final height = MediaQuery.of(context).size.height;
     final filteredWorkouts = workouts.where((workout) {
       return workout['title'].toString().toLowerCase().contains(_searchQuery) ||
-             workout['subtitle'].toString().toLowerCase().contains(_searchQuery);
+          workout['subtitle'].toString().toLowerCase().contains(_searchQuery);
     }).toList();
 
     return Scaffold(
@@ -130,7 +184,10 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
           children: [
             _buildHeader(width, height),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: width * 0.04, vertical: height * 0.01),
+              padding: EdgeInsets.symmetric(
+                horizontal: width * 0.04,
+                vertical: height * 0.01,
+              ),
               child: TextField(
                 controller: _searchController,
                 style: const TextStyle(color: Colors.white),
@@ -147,7 +204,10 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFCDFF00), width: 1.5),
+                    borderSide: const BorderSide(
+                      color: Color(0xFFCDFF00),
+                      width: 1.5,
+                    ),
                   ),
                 ),
                 onChanged: (value) {
@@ -165,7 +225,11 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
                 ),
                 itemCount: filteredWorkouts.length,
                 itemBuilder: (context, index) {
-                  return _buildWorkoutCard(filteredWorkouts[index], width, height);
+                  return _buildWorkoutCard(
+                    filteredWorkouts[index],
+                    width,
+                    height,
+                  );
                 },
               ),
             ),
@@ -480,11 +544,13 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
                   ),
                 ),
                 SizedBox(height: height * 0.01),
-                _buildExerciseItem('Warm-up', '5 minutes', width),
-                _buildExerciseItem('Push-ups', '3 sets × 12 reps', width),
-                _buildExerciseItem('Squats', '3 sets × 15 reps', width),
-                _buildExerciseItem('Plank', '3 sets × 45 seconds', width),
-                _buildExerciseItem('Cool-down', '5 minutes', width),
+                ...?((workout['exercises'] as List<dynamic>?)?.map((exercise) {
+                  return _buildExerciseItem(
+                    exercise['name'] as String,
+                    exercise['details'] as String,
+                    width,
+                  );
+                }).toList()),
                 SizedBox(height: height * 0.02),
                 // Start Workout Button
                 GestureDetector(
