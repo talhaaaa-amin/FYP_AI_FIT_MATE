@@ -401,7 +401,7 @@ class _TricepsDipsScreenState extends State<TricepsDipsScreen> {
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          if (_isInitialized && _controller != null)
+          if (_isInitialized && _controller != null && !_isSwitchingCamera)
             SizedBox(
               width: width,
               height: height,

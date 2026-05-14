@@ -321,7 +321,7 @@ class _PullUpScreenState extends State<PullUpScreen> {
       ),
       body: SafeArea(
         child:
-            _isInitialized &&
+            _isInitialized && !_isSwitchingCamera &&
                 _controller != null &&
                 _controller!.value.isInitialized
             ? Stack(

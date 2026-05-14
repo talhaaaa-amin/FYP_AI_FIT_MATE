@@ -429,7 +429,7 @@ class _BicepCurlsScreenState extends State<BicepCurlsScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
-        child: _isInitialized && _controller != null
+        child: _isInitialized && _controller != null && !_isSwitchingCamera
             ? Stack(
                 children: [
                   Positioned.fill(
