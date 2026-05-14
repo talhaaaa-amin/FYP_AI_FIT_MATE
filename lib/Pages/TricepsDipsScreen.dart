@@ -105,6 +105,9 @@ class _TricepsDipsScreenState extends State<TricepsDipsScreen> {
         frontCamera,
         ResolutionPreset.high,
         enableAudio: false,
+        imageFormatGroup: Platform.isAndroid
+            ? ImageFormatGroup.nv21
+            : ImageFormatGroup.bgra8888,
       );
 
       await _controller!.initialize();
@@ -233,15 +236,22 @@ class _TricepsDipsScreenState extends State<TricepsDipsScreen> {
     if (rotation == null) return null;
 
     final format = InputImageFormatValue.fromRawValue(image.format.raw);
-    if (format == null) return null;
+    if (format == null ||
+        (Platform.isAndroid && format != InputImageFormat.nv21) ||
+        (Platform.isIOS && format != InputImageFormat.bgra8888)) {
+      return null;
+    }
+
+    if (image.planes.length != 1) return null;
+    final plane = image.planes.first;
 
     return InputImage.fromBytes(
-      bytes: image.planes[0].bytes,
+      bytes: plane.bytes,
       metadata: InputImageMetadata(
         size: Size(image.width.toDouble(), image.height.toDouble()),
         rotation: rotation,
         format: format,
-        bytesPerRow: image.planes[0].bytesPerRow,
+        bytesPerRow: plane.bytesPerRow,
       ),
     );
   }
