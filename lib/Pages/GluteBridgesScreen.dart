@@ -1,0 +1,413 @@
+import 'dart:io';
+
+import 'package:camera/camera.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
+
+import '../utils/glute_bridges_analyzer.dart';
+import '../utils/glute_bridges_config.dart';
+
+class GluteBridgesScreen extends StatefulWidget {
+  const GluteBridgesScreen({super.key});
+
+  @override
+  State<GluteBridgesScreen> createState() => _GluteBridgesScreenState();
+}
+
+class _GluteBridgesScreenState extends State<GluteBridgesScreen> {
+  static const Map<DeviceOrientation, int> _orientations = {
+    DeviceOrientation.portraitUp: 0,
+    DeviceOrientation.landscapeLeft: 90,
+    DeviceOrientation.portraitDown: 180,
+    DeviceOrientation.landscapeRight: 270,
+  };
+  static const double _minLandmarkConfidence = 0.5;
+
+  CameraController? _controller;
+  List<CameraDescription>? _cameras;
+  bool _isInitialized = false;
+  bool _isDetecting = false;
+
+  late final PoseDetector _poseDetector;
+  final GluteBridgesAnalyzer _analyzer = GluteBridgesAnalyzer();
+  late final FlutterTts _flutterTts;
+  DateTime? _lastSpeechTime;
+  String? _lastSpokenText;
+  static const int _speechCooldownMs = 2500;
+
+  late ValueNotifier<int> _repsNotifier;
+  late ValueNotifier<String> _statusNotifier;
+  late ValueNotifier<Color> _statusColorNotifier;
+  late ValueNotifier<double> _angleNotifier;
+  late ValueNotifier<double> _kneeAngleNotifier;
+
+  @override
+  void initState() {
+    super.initState();
+    _repsNotifier = ValueNotifier(0);
+    _statusNotifier = ValueNotifier('Initializing...');
+    _statusColorNotifier = ValueNotifier(Colors.white);
+    _angleNotifier = ValueNotifier(0.0);
+    _kneeAngleNotifier = ValueNotifier(0.0);
+
+    _poseDetector = PoseDetector(
+      options: PoseDetectorOptions(mode: PoseDetectionMode.stream),
+    );
+    _flutterTts = FlutterTts();
+    _initTts();
+    _initializeCamera();
+  }
+
+  Future<void> _initTts() async {
+    await _flutterTts.setLanguage("en-US");
+    await _flutterTts.setSpeechRate(0.5);
+    await _flutterTts.setVolume(1.0);
+    await _flutterTts.awaitSpeakCompletion(false);
+  }
+
+  void _speak(String text) async {
+    if (text.isEmpty ||
+        text == 'Waiting...' ||
+        text == 'Hold and squeeze glutes!' ||
+        text == 'Ready. Lift hips.') {
+      return;
+    }
+
+    final now = DateTime.now();
+    if (_lastSpokenText == text &&
+        _lastSpeechTime != null &&
+        now.difference(_lastSpeechTime!).inMilliseconds <
+            _speechCooldownMs * 2) {
+      return;
+    }
+
+    if (_lastSpeechTime == null ||
+        now.difference(_lastSpeechTime!).inMilliseconds > _speechCooldownMs) {
+      _lastSpeechTime = now;
+      _lastSpokenText = text;
+      await _flutterTts.speak(text);
+    }
+  }
+
+  Future<void> _initializeCamera() async {
+    try {
+      _cameras = await availableCameras();
+      if (_cameras!.isEmpty) {
+        _updateStatus('No camera found', Colors.red);
+        return;
+      }
+
+      final frontCamera = _cameras!.firstWhere(
+        (c) => c.lensDirection == CameraLensDirection.front,
+        orElse: () => _cameras!.first,
+      );
+
+      _controller = CameraController(
+        frontCamera,
+        ResolutionPreset.high,
+        enableAudio: false,
+      );
+
+      await _controller!.initialize();
+      if (!mounted) return;
+
+      _isInitialized = true;
+      _controller!.startImageStream(_processImage);
+
+      setState(() {});
+      _updateStatus('Camera ready', Colors.green);
+    } catch (e) {
+      _updateStatus('Camera error', Colors.red);
+    }
+  }
+
+  void _updateStatus(String status, Color color) {
+    _statusNotifier.value = status;
+    _statusColorNotifier.value = color;
+  }
+
+  void _processImage(CameraImage image) async {
+    if (_isDetecting) return;
+    _isDetecting = true;
+
+    try {
+      final inputImage = _buildInputImage(image);
+      if (inputImage == null) {
+        _isDetecting = false;
+        return;
+      }
+
+      final poses = await _poseDetector.processImage(inputImage);
+
+      if (poses.isEmpty) {
+        _updateStatus('No pose detected', Colors.orange);
+        _isDetecting = false;
+        return;
+      }
+
+      final pose = poses.first;
+      _processPose(pose, image.width, image.height);
+    } finally {
+      _isDetecting = false;
+    }
+  }
+
+  void _processPose(Pose pose, int imgWidth, int imgHeight) {
+    final lm = pose.landmarks;
+
+    final requiredLandmarks = [
+      PoseLandmarkType.leftShoulder, PoseLandmarkType.rightShoulder,
+      PoseLandmarkType.leftHip, PoseLandmarkType.rightHip,
+      PoseLandmarkType.leftKnee, PoseLandmarkType.rightKnee,
+      PoseLandmarkType.leftAnkle, PoseLandmarkType.rightAnkle
+    ];
+
+    bool allVisible = true;
+    for (var type in requiredLandmarks) {
+      if (lm[type] == null || lm[type]!.likelihood < _minLandmarkConfidence) {
+        allVisible = false;
+        break;
+      }
+    }
+
+    if (!allVisible) {
+      _updateStatus('Move fully into frame', Colors.orange);
+      return;
+    }
+
+    final double leftVis = [
+      PoseLandmarkType.leftShoulder, PoseLandmarkType.leftHip,
+      PoseLandmarkType.leftKnee, PoseLandmarkType.leftAnkle
+    ].fold<double>(1.0, (acc, type) => (acc < lm[type]!.likelihood) ? acc : lm[type]!.likelihood);
+
+    final double rightVis = [
+      PoseLandmarkType.rightShoulder, PoseLandmarkType.rightHip,
+      PoseLandmarkType.rightKnee, PoseLandmarkType.rightAnkle
+    ].fold<double>(1.0, (acc, type) => (acc < lm[type]!.likelihood) ? acc : lm[type]!.likelihood);
+
+    final side = rightVis > leftVis ? 'right' : 'left';
+
+    final shoulder = _getLandmarkPoint(lm, side == 'right' ? PoseLandmarkType.rightShoulder : PoseLandmarkType.leftShoulder, imgWidth, imgHeight);
+    final hip = _getLandmarkPoint(lm, side == 'right' ? PoseLandmarkType.rightHip : PoseLandmarkType.leftHip, imgWidth, imgHeight);
+    final knee = _getLandmarkPoint(lm, side == 'right' ? PoseLandmarkType.rightKnee : PoseLandmarkType.leftKnee, imgWidth, imgHeight);
+    final ankle = _getLandmarkPoint(lm, side == 'right' ? PoseLandmarkType.rightAnkle : PoseLandmarkType.leftAnkle, imgWidth, imgHeight);
+
+    final shoulderHipKneeAngle = GluteBridgesAnalyzer.calculateAngle(shoulder, hip, knee);
+    final hipKneeAnkleAngle = GluteBridgesAnalyzer.calculateAngle(hip, knee, ankle);
+
+    final result = _analyzer.analyze(
+      shoulderHipKneeAngle: shoulderHipKneeAngle,
+      hipKneeAnkleAngle: hipKneeAnkleAngle,
+    );
+
+    if (result.isBadForm ||
+        result.statusMessage.contains('higher') ||
+        result.statusMessage.contains('arch') ||
+        result.statusMessage.contains('feet') ||
+        result.statusMessage.contains('Lower')) {
+      _speak(result.statusMessage);
+    }
+
+    _repsNotifier.value = result.reps;
+    _updateStatus(result.statusMessage, result.statusColor);
+    _angleNotifier.value = result.bridgeAngle;
+  }
+
+  List<double> _getLandmarkPoint(Map<PoseLandmarkType, PoseLandmark> lm, PoseLandmarkType type, int w, int h) {
+    if (lm[type] == null) return [0.0, 0.0];
+    return [lm[type]!.x * w.toDouble(), lm[type]!.y * h.toDouble()];
+  }
+
+  InputImage? _buildInputImage(CameraImage image) {
+    final rotation = _currentImageRotation(image);
+    if (rotation == null) return null;
+
+    final format = InputImageFormatValue.fromRawValue(image.format.raw);
+    if (format == null) return null;
+
+    return InputImage.fromBytes(
+      bytes: image.planes[0].bytes,
+      metadata: InputImageMetadata(
+        size: Size(image.width.toDouble(), image.height.toDouble()),
+        rotation: rotation,
+        format: format,
+        bytesPerRow: image.planes[0].bytesPerRow,
+      ),
+    );
+  }
+
+  InputImageRotation? _currentImageRotation(CameraImage image) {
+    if (_controller == null) return null;
+    final camera = _controller!.description;
+    final sensorOrientation = camera.sensorOrientation;
+
+    if (Platform.isIOS) {
+      return InputImageRotationValue.fromRawValue(sensorOrientation);
+    } else if (Platform.isAndroid) {
+      final rotationMap = {
+        DeviceOrientation.portraitUp: 0,
+        DeviceOrientation.landscapeLeft: 90,
+        DeviceOrientation.portraitDown: 180,
+        DeviceOrientation.landscapeRight: 270,
+      };
+      final rotationCompensation =
+          rotationMap[_controller!.value.deviceOrientation];
+      if (rotationCompensation == null) return null;
+      return InputImageRotationValue.fromRawValue(
+        (sensorOrientation + rotationCompensation) % 360,
+      );
+    }
+    return null;
+  }
+
+  @override
+  void dispose() {
+    _poseDetector.close();
+    _controller?.dispose();
+    _repsNotifier.dispose();
+    _statusNotifier.dispose();
+    _statusColorNotifier.dispose();
+    _angleNotifier.dispose();
+    _kneeAngleNotifier.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
+
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Stack(
+        children: [
+          if (_isInitialized && _controller != null)
+            SizedBox(
+              width: width,
+              height: height,
+              child: CameraPreview(_controller!),
+            )
+          else
+            Center(
+              child: CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation(Color(0xFFCDFF00)),
+              ),
+            ),
+          Positioned(
+            top: height * 0.05,
+            left: width * 0.05,
+            right: width * 0.05,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'GLUTE BRIDGES',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: width * 0.08,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                ValueListenableBuilder<int>(
+                  valueListenable: _repsNotifier,
+                  builder: (_, reps, __) {
+                    return Text(
+                      'Reps: $reps',
+                      style: TextStyle(
+                        color: Color(0xFFCDFF00),
+                        fontSize: width * 0.06,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    );
+                  },
+                ),
+                Row(
+                  children: [
+                    ValueListenableBuilder<double>(
+                      valueListenable: _angleNotifier,
+                      builder: (_, angle, __) {
+                        return Text(
+                          'Bridge: ${angle.toStringAsFixed(1)}°',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: width * 0.04,
+                          ),
+                        );
+                      },
+                    ),
+                    SizedBox(width: width * 0.03),
+                    ValueListenableBuilder<double>(
+                      valueListenable: _kneeAngleNotifier,
+                      builder: (_, angle, __) {
+                        return Text(
+                          'Knee: ${angle.toStringAsFixed(1)}°',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: width * 0.04,
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            bottom: height * 0.05,
+            left: width * 0.05,
+            right: width * 0.05,
+            child: ValueListenableBuilder<String>(
+              valueListenable: _statusNotifier,
+              builder: (_, status, __) {
+                return ValueListenableBuilder<Color>(
+                  valueListenable: _statusColorNotifier,
+                  builder: (_, statusColor, __) {
+                    return Container(
+                      padding: EdgeInsets.all(width * 0.04),
+                      decoration: BoxDecoration(
+                        color: statusColor.withValues(alpha: 0.8),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        status,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: width * 0.045,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+          Positioned(
+            top: height * 0.05,
+            right: width * 0.05,
+            child: GestureDetector(
+              onTap: () => Navigator.pop(context),
+              child: Container(
+                padding: EdgeInsets.all(width * 0.02),
+                decoration: BoxDecoration(
+                  color: Colors.red,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.close,
+                  color: Colors.white,
+                  size: width * 0.06,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

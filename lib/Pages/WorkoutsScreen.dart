@@ -7,6 +7,10 @@ import 'PushupScreen.dart';
 import 'SquatsScreen.dart';
 import 'HighKneesScreen.dart';
 import 'BicepCurlsScreen.dart';
+import 'PullUpScreen.dart';
+import 'CrunchesScreen.dart';
+import 'TricepsDipsScreen.dart';
+import 'GluteBridgesScreen.dart';
 
 class WorkoutsScreen extends StatefulWidget {
   const WorkoutsScreen({super.key});
@@ -66,6 +70,34 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
       'progress': 0.00,
       'schedule': [false, false, false, false, false, false, false],
       'image': 'lib/images/Muscular Workout.jpeg',
+    },
+    {
+      'title': 'Pull Up Counter',
+      'subtitle': 'Back - Reps + Form',
+      'progress': 0.00,
+      'schedule': [false, false, false, false, false, false, false],
+      'image': 'lib/images/Muscular Workout.jpeg',
+    },
+    {
+      'title': 'Crunches Counter',
+      'subtitle': 'Core - Reps + Form',
+      'progress': 0.00,
+      'schedule': [false, false, false, false, false, false, false],
+      'image': 'lib/images/Power Yoga Workout.jpeg',
+    },
+    {
+      'title': 'Triceps Dips Counter',
+      'subtitle': 'Arms - Reps + Form',
+      'progress': 0.00,
+      'schedule': [false, false, false, false, false, false, false],
+      'image': 'lib/images/Muscular Workout.jpeg',
+    },
+    {
+      'title': 'Glute Bridges Counter',
+      'subtitle': 'Glutes - Reps + Form',
+      'progress': 0.00,
+      'schedule': [false, false, false, false, false, false, false],
+      'image': 'lib/images/Power Yoga Workout.jpeg',
     },
     {
       'title': 'Muscular Workout',
@@ -662,6 +694,18 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
                             }
                             if (workout['title'] == 'Bicep Curls Counter') {
                               return const BicepCurlsScreen();
+                            }
+                            if (workout['title'] == 'Pull Up Counter') {
+                              return const PullUpScreen();
+                            }
+                            if (workout['title'] == 'Crunches Counter') {
+                              return const CrunchesScreen();
+                            }
+                            if (workout['title'] == 'Triceps Dips Counter') {
+                              return const TricepsDipsScreen();
+                            }
+                            if (workout['title'] == 'Glute Bridges Counter') {
+                              return const GluteBridgesScreen();
                             }
                             return CameraScreen(workoutName: workout['title']);
                           },

@@ -6,8 +6,11 @@ class LateralRaiseConfig {
     this.stageDownThreshold = 35,
     this.stageUpThreshold = 80,
     this.streakFramesRequired = 3,
+    this.tooHighThreshold = 105,
     this.elbowBentThreshold = 145,
     this.backSwingThreshold = 20,
+    this.bentOverThreshold = 160,
+    this.asymmetryThreshold = 20,
     this.checkFormHeightThreshold = 50,
   });
 
@@ -15,8 +18,11 @@ class LateralRaiseConfig {
   final double stageDownThreshold;
   final double stageUpThreshold;
   final int streakFramesRequired;
+  final double tooHighThreshold;
   final double elbowBentThreshold;
   final double backSwingThreshold;
+  final double bentOverThreshold;
+  final double asymmetryThreshold;
   final double checkFormHeightThreshold;
 }
 
@@ -43,7 +49,8 @@ class LateralRaiseAnalysisResult {
 }
 
 class LateralRaiseAnalyzer {
-  LateralRaiseAnalyzer({LateralRaiseConfig? config}) : _config = config ?? const LateralRaiseConfig();
+  LateralRaiseAnalyzer({LateralRaiseConfig? config})
+    : _config = config ?? const LateralRaiseConfig();
 
   final LateralRaiseConfig _config;
 
@@ -86,13 +93,15 @@ class LateralRaiseAnalyzer {
     _prevTorso = torsoAngle;
 
     // Rep Counting Logic
-    if (lElev > _config.stageUpThreshold && rElev > _config.stageUpThreshold) {
+    final avgElev = (lElev + rElev) / 2;
+
+    if (avgElev > _config.stageUpThreshold) {
       _upStreak++;
       _downStreak = 0;
       if (stage == 'down' && _upStreak >= _config.streakFramesRequired) {
         stage = 'up';
       }
-    } else if (lElev < _config.stageDownThreshold && rElev < _config.stageDownThreshold) {
+    } else if (avgElev < _config.stageDownThreshold) {
       _downStreak++;
       _upStreak = 0;
       if (stage == 'up' && _downStreak >= _config.streakFramesRequired) {
@@ -131,8 +140,19 @@ class LateralRaiseAnalyzer {
     required double rForm,
     required double torsoAngle,
   }) {
-    if (180 - torsoAngle > _config.backSwingThreshold) {
-      return ("Don't Swing! Keep Torso Still", Colors.orange, true);
+    final maxElev = lElev > rElev ? lElev : rElev;
+    final minElev = lElev < rElev ? lElev : rElev;
+
+    if (torsoAngle < 160) {
+      return ('Keep torso upright and still!', Colors.orange, true);
+    }
+
+    if (maxElev > _config.tooHighThreshold) {
+      return ('Too High! Stop at Shoulders', Colors.red, true);
+    }
+
+    if ((maxElev - minElev) > _config.asymmetryThreshold && maxElev > 40) {
+      return ('Keep Arms Even!', Colors.orange, true);
     }
 
     final checkLeft = lElev > _config.checkFormHeightThreshold;
@@ -143,6 +163,18 @@ class LateralRaiseAnalyzer {
 
     if (leftArmBad || rightArmBad) {
       return ('Straighten Arms!', Colors.red, true);
+    }
+
+    if (stage == 'down' && maxElev > 45 && maxElev < _config.stageUpThreshold) {
+      return ("Keep Raising...", Colors.white, false);
+    }
+
+    if (stage == 'up' && maxElev < 70 && maxElev > _config.stageDownThreshold) {
+      return ("Lower Completely...", Colors.white, false);
+    }
+
+    if (stage == 'up') {
+      return ("Good Height! Hold...", Colors.green, false);
     }
 
     return ('Good Form', Colors.green, false);

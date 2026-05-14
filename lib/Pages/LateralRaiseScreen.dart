@@ -274,11 +274,11 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
     final lKnee = Offset(lk!.x, lk.y);
     final rKnee = Offset(rk!.x, rk.y);
 
-    final lElev = PoseMath.calculateAngle(lHip, lElbow, lShoulder);
-    final rElev = PoseMath.calculateAngle(rHip, rElbow, rShoulder);
+    final lElev = PoseMath.calculateAngle(lHip, lShoulder, lElbow);
+    final rElev = PoseMath.calculateAngle(rHip, rShoulder, rElbow);
 
-    final lElbowAngle = PoseMath.calculateAngle(lShoulder, lWrist, lElbow);
-    final rElbowAngle = PoseMath.calculateAngle(rShoulder, rWrist, rElbow);
+    final lElbowAngle = PoseMath.calculateAngle(lShoulder, lElbow, lWrist);
+    final rElbowAngle = PoseMath.calculateAngle(rShoulder, rElbow, rWrist);
 
     final shoulderMid = _mid(lShoulder, rShoulder);
     final hipMid = _mid(lHip, rHip);
@@ -286,8 +286,8 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
 
     final torsoAngle = PoseMath.calculateAngle(
       shoulderMid,
-      verticalPoint,
       hipMid,
+      verticalPoint,
     );
 
     return _LateralRaiseMetrics(
@@ -376,7 +376,10 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
-        child: _isInitialized && _controller != null
+        child:
+            _isInitialized &&
+                _controller != null &&
+                _controller!.value.isInitialized
             ? Stack(
                 children: [
                   Positioned.fill(
