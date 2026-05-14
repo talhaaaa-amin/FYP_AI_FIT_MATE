@@ -106,7 +106,7 @@ class _GluteBridgesScreenState extends State<GluteBridgesScreen> {
 
       _controller = CameraController(
         frontCamera,
-        ResolutionPreset.high,
+        ResolutionPreset.low,
         enableAudio: false,
         imageFormatGroup: Platform.isAndroid
             ? ImageFormatGroup.nv21
@@ -223,6 +223,39 @@ class _GluteBridgesScreenState extends State<GluteBridgesScreen> {
     return [lm[type]!.x * w.toDouble(), lm[type]!.y * h.toDouble()];
   }
 
+
+  Future<void> _toggleCamera() async {
+    if (_cameras == null || _cameras!.length < 2 || _controller == null) return;
+    final current = _controller!.description;
+    final next = _cameras!.firstWhere(
+      (c) => c.lensDirection != current.lensDirection,
+      orElse: () => _cameras!.first,
+    );
+    await _controller?.dispose();
+    _controller = CameraController(
+      next,
+      ResolutionPreset.low,
+      enableAudio: false,
+      imageFormatGroup: Platform.isAndroid
+          ? ImageFormatGroup.nv21
+          : ImageFormatGroup.bgra8888,
+    );
+    
+    _controller?.addListener(() {
+      if (mounted) setState(() {});
+    });
+
+    try {
+      await _controller?.initialize();
+      await _controller?.startImageStream(_processImage);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(content: Text('Failed to switch camera.')),
+      );
+    }
+  }
+
   InputImage? _buildInputImage(CameraImage image) {
     final rotation = _currentImageRotation(image);
     if (rotation == null) return null;
@@ -305,6 +338,20 @@ class _GluteBridgesScreenState extends State<GluteBridgesScreen> {
                 valueColor: AlwaysStoppedAnimation(Color(0xFFCDFF00)),
               ),
             ),
+          Positioned(
+            top: height * 0.15,
+            right: width * 0.05,
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.black54,
+                shape: BoxShape.circle,
+              ),
+              child: IconButton(
+                icon: Icon(Icons.flip_camera_ios, color: Colors.white, size: width * 0.08),
+                onPressed: _toggleCamera,
+              ),
+            ),
+          ),
           Positioned(
             top: height * 0.05,
             left: width * 0.05,
