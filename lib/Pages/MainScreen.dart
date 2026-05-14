@@ -30,8 +30,6 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-
     return Scaffold(
       backgroundColor: const Color(0xFF000000),
       body: TabBarView(
@@ -92,38 +90,6 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildPlaceholderPage(String title, IconData icon) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            icon,
-            size: 80,
-            color: const Color(0xFFCDFF00),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            'Coming Soon',
-            style: TextStyle(
-              fontSize: 16,
-                color: Color(0xCCFFFFFF) // CC = 80% opacity
-            ),
-          ),
-        ],
       ),
     );
   }

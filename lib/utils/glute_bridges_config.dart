@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 class GluteBridgesConfig {
   final int movingAvgWindow;
   final int streakFramesRequired;

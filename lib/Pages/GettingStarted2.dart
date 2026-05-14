@@ -272,17 +272,6 @@ class GettingStarted2 extends StatelessWidget {
       ),
     );
   }
-
-  Widget _buildPageIndicator(bool isActive) {
-    return Container(
-      width: isActive ? 24 : 8,
-      height: 8,
-      decoration: BoxDecoration(
-        color: isActive ? Colors.white : Colors.grey[700],
-        borderRadius: BorderRadius.circular(4),
-      ),
-    );
-  }
 }
 
 

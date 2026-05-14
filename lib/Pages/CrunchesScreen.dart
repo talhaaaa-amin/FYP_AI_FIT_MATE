@@ -7,7 +7,6 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
 
 import '../utils/crunches_analyzer.dart';
-import '../utils/crunches_config.dart';
 
 class CrunchesScreen extends StatefulWidget {
   const CrunchesScreen({super.key});
@@ -17,18 +16,18 @@ class CrunchesScreen extends StatefulWidget {
 }
 
 class _CrunchesScreenState extends State<CrunchesScreen> {
-  static const Map<DeviceOrientation, int> _orientations = {
-    DeviceOrientation.portraitUp: 0,
-    DeviceOrientation.landscapeLeft: 90,
-    DeviceOrientation.portraitDown: 180,
-    DeviceOrientation.landscapeRight: 270,
-  };
   static const double _minLandmarkConfidence = 0.5;
 
   CameraController? _controller;
   List<CameraDescription>? _cameras;
   bool _isInitialized = false;
   bool _isDetecting = false;
+
+  Pose? _currentPose;
+  InputImageRotation? _currentImageRotation;
+  int? _currentImageWidth;
+  int? _currentImageHeight;
+  late CameraLensDirection _currentLensDirection;
 
   late final PoseDetector _poseDetector;
   final CrunchesAnalyzer _analyzer = CrunchesAnalyzer();
@@ -131,6 +130,16 @@ class _CrunchesScreenState extends State<CrunchesScreen> {
     _isDetecting = true;
 
     try {
+      final rotation = _getImageRotation(image);
+      if (rotation == null) {
+        _isDetecting = false;
+        return;
+      }
+      _currentImageWidth = image.width;
+      _currentImageHeight = image.height;
+      _currentImageRotation = rotation;
+      _currentLensDirection = _controller!.description.lensDirection;
+
       final inputImage = _buildInputImage(image);
       if (inputImage == null) {
         _isDetecting = false;
@@ -153,15 +162,22 @@ class _CrunchesScreenState extends State<CrunchesScreen> {
   }
 
   void _processPose(Pose pose, int imgWidth, int imgHeight) {
+    _currentPose = pose;
     final lm = pose.landmarks;
 
     final requiredLandmarks = [
-      PoseLandmarkType.leftEar, PoseLandmarkType.rightEar,
-      PoseLandmarkType.leftShoulder, PoseLandmarkType.rightShoulder,
-      PoseLandmarkType.leftElbow, PoseLandmarkType.rightElbow,
-      PoseLandmarkType.leftWrist, PoseLandmarkType.rightWrist,
-      PoseLandmarkType.leftHip, PoseLandmarkType.rightHip,
-      PoseLandmarkType.leftKnee, PoseLandmarkType.rightKnee
+      PoseLandmarkType.leftEar,
+      PoseLandmarkType.rightEar,
+      PoseLandmarkType.leftShoulder,
+      PoseLandmarkType.rightShoulder,
+      PoseLandmarkType.leftElbow,
+      PoseLandmarkType.rightElbow,
+      PoseLandmarkType.leftWrist,
+      PoseLandmarkType.rightWrist,
+      PoseLandmarkType.leftHip,
+      PoseLandmarkType.rightHip,
+      PoseLandmarkType.leftKnee,
+      PoseLandmarkType.rightKnee,
     ];
 
     bool allVisible = true;
@@ -177,26 +193,63 @@ class _CrunchesScreenState extends State<CrunchesScreen> {
       return;
     }
 
-    final double leftVis = [
-      PoseLandmarkType.leftEar, PoseLandmarkType.leftShoulder,
-      PoseLandmarkType.leftHip, PoseLandmarkType.leftKnee
-    ].fold<double>(1.0, (acc, type) => (acc < lm[type]!.likelihood) ? acc : lm[type]!.likelihood);
+    final double leftVis =
+        [
+          PoseLandmarkType.leftEar,
+          PoseLandmarkType.leftShoulder,
+          PoseLandmarkType.leftHip,
+          PoseLandmarkType.leftKnee,
+        ].fold<double>(
+          1.0,
+          (acc, type) =>
+              (acc < lm[type]!.likelihood) ? acc : lm[type]!.likelihood,
+        );
 
-    final double rightVis = [
-      PoseLandmarkType.rightEar, PoseLandmarkType.rightShoulder,
-      PoseLandmarkType.rightHip, PoseLandmarkType.rightKnee
-    ].fold<double>(1.0, (acc, type) => (acc < lm[type]!.likelihood) ? acc : lm[type]!.likelihood);
+    final double rightVis =
+        [
+          PoseLandmarkType.rightEar,
+          PoseLandmarkType.rightShoulder,
+          PoseLandmarkType.rightHip,
+          PoseLandmarkType.rightKnee,
+        ].fold<double>(
+          1.0,
+          (acc, type) =>
+              (acc < lm[type]!.likelihood) ? acc : lm[type]!.likelihood,
+        );
 
     final side = rightVis > leftVis ? 'right' : 'left';
 
-    final ear = _getLandmarkPoint(lm, side == 'right' ? PoseLandmarkType.rightEar : PoseLandmarkType.leftEar, imgWidth, imgHeight);
-    final shoulder = _getLandmarkPoint(lm, side == 'right' ? PoseLandmarkType.rightShoulder : PoseLandmarkType.leftShoulder, imgWidth, imgHeight);
-    final hip = _getLandmarkPoint(lm, side == 'right' ? PoseLandmarkType.rightHip : PoseLandmarkType.leftHip, imgWidth, imgHeight);
-    final knee = _getLandmarkPoint(lm, side == 'right' ? PoseLandmarkType.rightKnee : PoseLandmarkType.leftKnee, imgWidth, imgHeight);
+    final ear = _getLandmarkPoint(
+      lm,
+      side == 'right' ? PoseLandmarkType.rightEar : PoseLandmarkType.leftEar,
+      imgWidth,
+      imgHeight,
+    );
+    final shoulder = _getLandmarkPoint(
+      lm,
+      side == 'right'
+          ? PoseLandmarkType.rightShoulder
+          : PoseLandmarkType.leftShoulder,
+      imgWidth,
+      imgHeight,
+    );
+    final hip = _getLandmarkPoint(
+      lm,
+      side == 'right' ? PoseLandmarkType.rightHip : PoseLandmarkType.leftHip,
+      imgWidth,
+      imgHeight,
+    );
+    final knee = _getLandmarkPoint(
+      lm,
+      side == 'right' ? PoseLandmarkType.rightKnee : PoseLandmarkType.leftKnee,
+      imgWidth,
+      imgHeight,
+    );
 
     final crunchAngle = CrunchesAnalyzer.calculateAngle(shoulder, hip, knee);
     final neckDist = CrunchesAnalyzer.euclideanDist(ear, shoulder);
-    final isNoseVisible = lm[0] != null && lm[0]!.likelihood >= _minLandmarkConfidence;
+    final isNoseVisible =
+        lm[0] != null && lm[0]!.likelihood >= _minLandmarkConfidence;
 
     final result = _analyzer.analyze(
       shoulderHipKneeAngle: crunchAngle,
@@ -216,11 +269,15 @@ class _CrunchesScreenState extends State<CrunchesScreen> {
     _angleNotifier.value = result.crunchAngle;
   }
 
-  List<double> _getLandmarkPoint(Map<PoseLandmarkType, PoseLandmark> lm, PoseLandmarkType type, int w, int h) {
+  List<double> _getLandmarkPoint(
+    Map<PoseLandmarkType, PoseLandmark> lm,
+    PoseLandmarkType type,
+    int w,
+    int h,
+  ) {
     if (lm[type] == null) return [0.0, 0.0];
     return [lm[type]!.x * w.toDouble(), lm[type]!.y * h.toDouble()];
   }
-
 
   Future<void> _toggleCamera() async {
     if (_cameras == null || _cameras!.length < 2 || _controller == null) return;
@@ -238,7 +295,7 @@ class _CrunchesScreenState extends State<CrunchesScreen> {
           ? ImageFormatGroup.nv21
           : ImageFormatGroup.bgra8888,
     );
-    
+
     _controller?.addListener(() {
       if (mounted) setState(() {});
     });
@@ -255,7 +312,7 @@ class _CrunchesScreenState extends State<CrunchesScreen> {
   }
 
   InputImage? _buildInputImage(CameraImage image) {
-    final rotation = _currentImageRotation(image);
+    final rotation = _getImageRotation(image);
     if (rotation == null) return null;
 
     final format = InputImageFormatValue.fromRawValue(image.format.raw);
@@ -279,7 +336,7 @@ class _CrunchesScreenState extends State<CrunchesScreen> {
     );
   }
 
-  InputImageRotation? _currentImageRotation(CameraImage image) {
+  InputImageRotation? _getImageRotation(CameraImage image) {
     if (_controller == null) return null;
     final camera = _controller!.description;
     final sensorOrientation = camera.sensorOrientation;
@@ -327,7 +384,29 @@ class _CrunchesScreenState extends State<CrunchesScreen> {
             SizedBox(
               width: width,
               height: height,
-              child: CameraPreview(_controller!),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  CameraPreview(_controller!),
+                  if (_currentPose != null)
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: PosePainter(
+                          pose: _currentPose!,
+                          statusColor: _statusColorNotifier.value,
+                          imageSize: Size(
+                            _currentImageWidth?.toDouble() ?? 0,
+                            _currentImageHeight?.toDouble() ?? 0,
+                          ),
+                          rotation:
+                              _currentImageRotation ??
+                              InputImageRotation.rotation0deg,
+                          lensDirection: _currentLensDirection,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             )
           else
             Center(
@@ -344,7 +423,11 @@ class _CrunchesScreenState extends State<CrunchesScreen> {
                 shape: BoxShape.circle,
               ),
               child: IconButton(
-                icon: Icon(Icons.flip_camera_ios, color: Colors.white, size: width * 0.08),
+                icon: Icon(
+                  Icons.flip_camera_ios,
+                  color: Colors.white,
+                  size: width * 0.08,
+                ),
                 onPressed: _toggleCamera,
               ),
             ),
@@ -446,5 +529,132 @@ class _CrunchesScreenState extends State<CrunchesScreen> {
         ],
       ),
     );
+  }
+}
+
+class PosePainter extends CustomPainter {
+  PosePainter({
+    required this.pose,
+    required this.statusColor,
+    required this.imageSize,
+    required this.rotation,
+    required this.lensDirection,
+  });
+
+  final Pose pose;
+  final Color statusColor;
+  final Size imageSize;
+  final InputImageRotation rotation;
+  final CameraLensDirection lensDirection;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4.0
+      ..color = statusColor;
+
+    final circlePaint = Paint()
+      ..style = PaintingStyle.fill
+      ..color = Colors.white;
+
+    double translateX(double x) {
+      final double scaled;
+      switch (rotation) {
+        case InputImageRotation.rotation90deg:
+        case InputImageRotation.rotation270deg:
+          scaled = x * size.width / imageSize.height;
+          break;
+        case InputImageRotation.rotation0deg:
+        case InputImageRotation.rotation180deg:
+          scaled = x * size.width / imageSize.width;
+          break;
+      }
+      if (lensDirection == CameraLensDirection.front) {
+        return size.width - scaled;
+      }
+      return scaled;
+    }
+
+    double translateY(double y) {
+      switch (rotation) {
+        case InputImageRotation.rotation90deg:
+        case InputImageRotation.rotation270deg:
+          return y * size.height / imageSize.width;
+        case InputImageRotation.rotation0deg:
+        case InputImageRotation.rotation180deg:
+          return y * size.height / imageSize.height;
+      }
+    }
+
+    Offset? getOffset(PoseLandmarkType type) {
+      final lm = pose.landmarks[type];
+      if (lm == null) return null;
+      return Offset(translateX(lm.x), translateY(lm.y));
+    }
+
+    final leftShoulder = getOffset(PoseLandmarkType.leftShoulder);
+    final rightShoulder = getOffset(PoseLandmarkType.rightShoulder);
+    final leftElbow = getOffset(PoseLandmarkType.leftElbow);
+    final rightElbow = getOffset(PoseLandmarkType.rightElbow);
+    final leftWrist = getOffset(PoseLandmarkType.leftWrist);
+    final rightWrist = getOffset(PoseLandmarkType.rightWrist);
+    final leftHip = getOffset(PoseLandmarkType.leftHip);
+    final rightHip = getOffset(PoseLandmarkType.rightHip);
+    final leftKnee = getOffset(PoseLandmarkType.leftKnee);
+    final rightKnee = getOffset(PoseLandmarkType.rightKnee);
+    final leftAnkle = getOffset(PoseLandmarkType.leftAnkle);
+    final rightAnkle = getOffset(PoseLandmarkType.rightAnkle);
+
+    void drawSafeLine(Offset? p1, Offset? p2) {
+      if (p1 != null && p2 != null) {
+        canvas.drawLine(p1, p2, paint);
+      }
+    }
+
+    drawSafeLine(leftShoulder, rightShoulder);
+    drawSafeLine(leftHip, rightHip);
+    drawSafeLine(leftShoulder, leftHip);
+    drawSafeLine(rightShoulder, rightHip);
+
+    drawSafeLine(leftShoulder, leftElbow);
+    drawSafeLine(leftElbow, leftWrist);
+    drawSafeLine(leftHip, leftKnee);
+    drawSafeLine(leftKnee, leftAnkle);
+
+    drawSafeLine(rightShoulder, rightElbow);
+    drawSafeLine(rightElbow, rightWrist);
+    drawSafeLine(rightHip, rightKnee);
+    drawSafeLine(rightKnee, rightAnkle);
+
+    final allJoints = [
+      leftShoulder,
+      rightShoulder,
+      leftElbow,
+      rightElbow,
+      leftWrist,
+      rightWrist,
+      leftHip,
+      rightHip,
+      leftKnee,
+      rightKnee,
+      leftAnkle,
+      rightAnkle,
+    ];
+
+    for (final pt in allJoints) {
+      if (pt != null) {
+        canvas.drawCircle(pt, 6.0, circlePaint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant PosePainter oldDelegate) {
+    return oldDelegate.pose != pose ||
+        oldDelegate.statusColor != statusColor ||
+        oldDelegate.imageSize != imageSize ||
+        oldDelegate.rotation != rotation ||
+        oldDelegate.lensDirection != lensDirection;
   }
 }

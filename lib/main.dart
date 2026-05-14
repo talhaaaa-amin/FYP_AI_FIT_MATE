@@ -5,12 +5,16 @@ import 'package:ai_fitmate/Pages/MainScreen.dart';
 import 'package:ai_fitmate/Pages/Login.dart';
 import 'package:ai_fitmate/theme/theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'Pages/GettingStarted.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const MyApp());
+  SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]).then((value) => runApp(const MyApp()));
 }
 
 

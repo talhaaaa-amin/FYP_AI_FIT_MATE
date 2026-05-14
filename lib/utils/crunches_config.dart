@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 class CrunchesConfig {
   final int movingAvgWindow;
   final int streakFramesRequired;

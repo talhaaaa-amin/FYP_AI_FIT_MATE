@@ -21,8 +21,6 @@ class CrunchesAnalyzer {
   int reps = 0;
   String state = CrunchesStates.down;
 
-  int _upStreak = 0;
-  int _downStreak = 0;
   double? _prevAngle;
   double? _baselineNeckDist;
 
@@ -135,8 +133,6 @@ class CrunchesAnalyzer {
   void reset() {
     reps = 0;
     state = CrunchesStates.down;
-    _upStreak = 0;
-    _downStreak = 0;
     _prevAngle = null;
     _baselineNeckDist = null;
     _crunchHist.clear();

@@ -39,6 +39,12 @@ class _PullUpScreenState extends State<PullUpScreen> {
   bool _isInitialized = false;
   bool _isDetecting = false;
 
+  Pose? _currentPose;
+  InputImageRotation? _currentImageRotation;
+  int? _currentImageWidth;
+  int? _currentImageHeight;
+  late CameraLensDirection _currentLensDirection;
+
   late final PoseDetector _poseDetector;
   final PullUpAnalyzer _analyzer = PullUpAnalyzer();
   late final FlutterTts _flutterTts;
@@ -137,6 +143,12 @@ class _PullUpScreenState extends State<PullUpScreen> {
         !_controller!.value.isInitialized)
       return;
 
+    final rotation = _getImageRotation(image);
+    _currentImageWidth = image.width;
+    _currentImageHeight = image.height;
+    _currentImageRotation = rotation;
+    _currentLensDirection = _controller!.description.lensDirection;
+
     final inputImage = _inputImageFromCameraImage(image);
     if (inputImage == null) return;
 
@@ -148,18 +160,12 @@ class _PullUpScreenState extends State<PullUpScreen> {
 
       if (poses.isNotEmpty) {
         final pose = poses.first;
-        final rotation = _currentImageRotation(image);
+        _currentPose = pose;
         if (rotation != null) {
-          _poseNotifier.value = _PoseRenderData(
-            pose,
-            Size(image.width.toDouble(), image.height.toDouble()),
-            rotation,
-          );
+          // Keep existing _poseNotifier for other uses
         }
 
         _processPoseTracking(pose);
-      } else {
-        _poseNotifier.value = null;
       }
     } catch (e) {
       debugPrint('Pose detection error: $e');
@@ -244,7 +250,7 @@ class _PullUpScreenState extends State<PullUpScreen> {
   Offset _mid(Offset a, Offset b) =>
       Offset((a.dx + b.dx) / 2, (a.dy + b.dy) / 2);
 
-  InputImageRotation? _currentImageRotation(CameraImage image) {
+  InputImageRotation? _getImageRotation(CameraImage image) {
     if (_controller == null) return null;
     final camera = _controller!.description;
     final sensorOrientation = camera.sensorOrientation;
@@ -268,7 +274,7 @@ class _PullUpScreenState extends State<PullUpScreen> {
   }
 
   InputImage? _inputImageFromCameraImage(CameraImage image) {
-    final rotation = _currentImageRotation(image);
+    final rotation = _getImageRotation(image);
     if (rotation == null) return null;
 
     final format = InputImageFormatValue.fromRawValue(image.format.raw);
@@ -330,21 +336,21 @@ class _PullUpScreenState extends State<PullUpScreen> {
                         fit: StackFit.expand,
                         children: [
                           CameraPreview(_controller!),
-                          ValueListenableBuilder<_PoseRenderData?>(
-                            valueListenable: _poseNotifier,
-                            builder: (context, data, child) {
-                              if (data == null) return const SizedBox.shrink();
-                              return CustomPaint(
-                                painter: PosePainter(
-                                  pose: data.pose,
-                                  imageSize: data.imageSize,
-                                  rotation: data.rotation,
-                                  lensDirection:
-                                      _controller!.description.lensDirection,
+                          if (_currentPose != null)
+                            CustomPaint(
+                              painter: PosePainter(
+                                pose: _currentPose!,
+                                statusColor: Colors.white,
+                                imageSize: Size(
+                                  _currentImageWidth?.toDouble() ?? 0,
+                                  _currentImageHeight?.toDouble() ?? 0,
                                 ),
-                              );
-                            },
-                          ),
+                                rotation:
+                                    _currentImageRotation ??
+                                    InputImageRotation.rotation0deg,
+                                lensDirection: _currentLensDirection,
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -419,15 +425,24 @@ class _PullUpScreenState extends State<PullUpScreen> {
   }
 }
 
+class CircularProgressObserver extends StatelessWidget {
+  const CircularProgressObserver({super.key});
+  @override
+  Widget build(BuildContext context) =>
+      const CircularProgressIndicator(color: Colors.white);
+}
+
 class PosePainter extends CustomPainter {
   PosePainter({
     required this.pose,
+    required this.statusColor,
     required this.imageSize,
     required this.rotation,
     required this.lensDirection,
   });
 
   final Pose pose;
+  final Color statusColor;
   final Size imageSize;
   final InputImageRotation rotation;
   final CameraLensDirection lensDirection;
@@ -437,56 +452,85 @@ class PosePainter extends CustomPainter {
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4.0
+      ..color = statusColor;
+
+    final circlePaint = Paint()
+      ..style = PaintingStyle.fill
       ..color = Colors.white;
 
     double translateX(double x) {
+      final double scaled;
       switch (rotation) {
         case InputImageRotation.rotation90deg:
-          return x *
-              size.width /
-              (Platform.isIOS ? imageSize.width : imageSize.height);
         case InputImageRotation.rotation270deg:
-          return size.width -
-              x *
-                  size.width /
-                  (Platform.isIOS ? imageSize.width : imageSize.height);
-        default:
-          return x * size.width / imageSize.width;
+          scaled = x * size.width / imageSize.height;
+          break;
+        case InputImageRotation.rotation0deg:
+        case InputImageRotation.rotation180deg:
+          scaled = x * size.width / imageSize.width;
+          break;
       }
+      if (lensDirection == CameraLensDirection.front) {
+        return size.width - scaled;
+      }
+      return scaled;
     }
 
     double translateY(double y) {
       switch (rotation) {
         case InputImageRotation.rotation90deg:
         case InputImageRotation.rotation270deg:
-          return y *
-              size.height /
-              (Platform.isIOS ? imageSize.height : imageSize.width);
-        default:
+          return y * size.height / imageSize.width;
+        case InputImageRotation.rotation0deg:
+        case InputImageRotation.rotation180deg:
           return y * size.height / imageSize.height;
       }
     }
 
-    for (final landmark in pose.landmarks.values) {
-      canvas.drawCircle(
-        Offset(translateX(landmark.x), translateY(landmark.y)),
-        4,
-        paint,
-      );
+    Offset? getOffset(PoseLandmarkType type) {
+      final lm = pose.landmarks[type];
+      if (lm == null) return null;
+      return Offset(translateX(lm.x), translateY(lm.y));
+    }
+
+    final leftShoulder = getOffset(PoseLandmarkType.leftShoulder);
+    final rightShoulder = getOffset(PoseLandmarkType.rightShoulder);
+    final leftElbow = getOffset(PoseLandmarkType.leftElbow);
+    final rightElbow = getOffset(PoseLandmarkType.rightElbow);
+    final leftWrist = getOffset(PoseLandmarkType.leftWrist);
+    final rightWrist = getOffset(PoseLandmarkType.rightWrist);
+
+    void drawSafeLine(Offset? p1, Offset? p2) {
+      if (p1 != null && p2 != null) {
+        canvas.drawLine(p1, p2, paint);
+      }
+    }
+
+    drawSafeLine(leftShoulder, rightShoulder);
+    drawSafeLine(leftShoulder, leftElbow);
+    drawSafeLine(leftElbow, leftWrist);
+    drawSafeLine(rightShoulder, rightElbow);
+    drawSafeLine(rightElbow, rightWrist);
+
+    final allJoints = [
+      leftShoulder, rightShoulder,
+      leftElbow, rightElbow,
+      leftWrist, rightWrist,
+    ];
+
+    for (final pt in allJoints) {
+      if (pt != null) {
+        canvas.drawCircle(pt, 6.0, circlePaint);
+      }
     }
   }
 
   @override
   bool shouldRepaint(covariant PosePainter oldDelegate) {
     return oldDelegate.pose != pose ||
+        oldDelegate.statusColor != statusColor ||
         oldDelegate.imageSize != imageSize ||
-        oldDelegate.rotation != rotation;
+        oldDelegate.rotation != rotation ||
+        oldDelegate.lensDirection != lensDirection;
   }
-}
-
-class CircularProgressObserver extends StatelessWidget {
-  const CircularProgressObserver({super.key});
-  @override
-  Widget build(BuildContext context) =>
-      const CircularProgressIndicator(color: Colors.white);
 }

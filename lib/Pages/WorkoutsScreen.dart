@@ -20,6 +20,15 @@ class WorkoutsScreen extends StatefulWidget {
 }
 
 class _WorkoutsScreenState extends State<WorkoutsScreen> {
+  String _searchQuery = "";
+  final TextEditingController _searchController = TextEditingController();
+  
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   // Mock workout data
   final List<Map<String, dynamic>> workouts = [
     {
@@ -99,42 +108,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
       'schedule': [false, false, false, false, false, false, false],
       'image': 'lib/images/Power Yoga Workout.jpeg',
     },
-    {
-      'title': 'Muscular Workout',
-      'subtitle': 'Upper Body - Low',
-      'progress': 0.75,
-      'schedule': [
-        true,
-        false,
-        true,
-        true,
-        false,
-        false,
-        false,
-      ], // S M T W T F S
-      'image': 'lib/images/Muscular Workout.jpeg',
-    },
-    {
-      'title': 'Power Yoga Workout',
-      'subtitle': 'Full Body - Medium',
-      'progress': 0.75,
-      'schedule': [true, false, false, true, false, true, false],
-      'image': 'lib/images/Power Yoga Workout.jpeg',
-    },
-    {
-      'title': 'HIIT Adaptive Training',
-      'subtitle': 'Upper Body - Low',
-      'progress': 0.75,
-      'schedule': [false, true, false, false, true, true, false],
-      'image': 'lib/images/HIIT Adaptive Training.jpeg',
-    },
-    {
-      'title': 'CrossFit Strength',
-      'subtitle': 'Full Body - High',
-      'progress': 0.60,
-      'schedule': [true, true, false, false, true, false, true],
-      'image': 'lib/images/CrossFit Strength.jpeg',
-    },
+
   ];
 
   final List<String> weekDays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -143,6 +117,10 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     final height = MediaQuery.of(context).size.height;
+    final filteredWorkouts = workouts.where((workout) {
+      return workout['title'].toString().toLowerCase().contains(_searchQuery) ||
+             workout['subtitle'].toString().toLowerCase().contains(_searchQuery);
+    }).toList();
 
     return Scaffold(
       backgroundColor: const Color(0xFF000000),
@@ -151,15 +129,43 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildHeader(width, height),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: width * 0.04, vertical: height * 0.01),
+              child: TextField(
+                controller: _searchController,
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(
+                  hintText: 'Search exercises...',
+                  hintStyle: const TextStyle(color: Colors.white54),
+                  prefixIcon: const Icon(Icons.search, color: Colors.white54),
+                  filled: true,
+                  fillColor: const Color(0xFF1E1E1E),
+                  border: InputBorder.none,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Color(0xFFCDFF00), width: 1.5),
+                  ),
+                ),
+                onChanged: (value) {
+                  setState(() {
+                    _searchQuery = value.toLowerCase();
+                  });
+                },
+              ),
+            ),
             Expanded(
               child: ListView.builder(
                 padding: EdgeInsets.symmetric(
                   horizontal: width * 0.04,
                   vertical: height * 0.02,
                 ),
-                itemCount: workouts.length,
+                itemCount: filteredWorkouts.length,
                 itemBuilder: (context, index) {
-                  return _buildWorkoutCard(workouts[index], width, height);
+                  return _buildWorkoutCard(filteredWorkouts[index], width, height);
                 },
               ),
             ),

@@ -271,8 +271,7 @@ class _ShoulderPressScreenState extends State<ShoulderPressScreen> {
     final rWrist = Offset(rw!.x, rw.y);
     final lHip = Offset(lh!.x, lh.y);
     final rHip = Offset(rh!.x, rh.y);
-    final lKnee = Offset(lk!.x, lk.y);
-    final rKnee = Offset(rk!.x, rk.y);
+
 
     final lElev = PoseMath.calculateAngle(lHip, lElbow, lShoulder);
     final rElev = PoseMath.calculateAngle(rHip, rElbow, rShoulder);

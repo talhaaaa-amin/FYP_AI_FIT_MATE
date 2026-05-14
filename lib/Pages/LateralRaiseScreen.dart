@@ -271,8 +271,6 @@ class _LateralRaiseScreenState extends State<LateralRaiseScreen> {
     final rWrist = Offset(rw!.x, rw.y);
     final lHip = Offset(lh!.x, lh.y);
     final rHip = Offset(rh!.x, rh.y);
-    final lKnee = Offset(lk!.x, lk.y);
-    final rKnee = Offset(rk!.x, rk.y);
 
     final lElev = PoseMath.calculateAngle(lHip, lShoulder, lElbow);
     final rElev = PoseMath.calculateAngle(rHip, rShoulder, rElbow);
