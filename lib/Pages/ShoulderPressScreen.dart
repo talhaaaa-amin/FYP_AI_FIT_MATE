@@ -285,11 +285,11 @@ class _ShoulderPressScreenState extends State<ShoulderPressScreen> {
     final lHip = Offset(lh!.x, lh.y);
     final rHip = Offset(rh!.x, rh.y);
 
-    final lElev = PoseMath.calculateAngle(lHip, lElbow, lShoulder);
-    final rElev = PoseMath.calculateAngle(rHip, rElbow, rShoulder);
+    final lElev = PoseMath.calculateAngle(lHip, lShoulder, lElbow);
+    final rElev = PoseMath.calculateAngle(rHip, rShoulder, rElbow);
 
-    final lElbowAngle = PoseMath.calculateAngle(lShoulder, lWrist, lElbow);
-    final rElbowAngle = PoseMath.calculateAngle(rShoulder, rWrist, rElbow);
+    final lElbowAngle = PoseMath.calculateAngle(lShoulder, lElbow, lWrist);
+    final rElbowAngle = PoseMath.calculateAngle(rShoulder, rElbow, rWrist);
 
     final shoulderMid = _mid(lShoulder, rShoulder);
     final hipMid = _mid(lHip, rHip);
@@ -297,8 +297,8 @@ class _ShoulderPressScreenState extends State<ShoulderPressScreen> {
 
     final torsoAngle = PoseMath.calculateAngle(
       shoulderMid,
-      verticalPoint,
       hipMid,
+      verticalPoint,
     );
 
     return _ShoulderPressMetrics(
@@ -390,7 +390,8 @@ class _ShoulderPressScreenState extends State<ShoulderPressScreen> {
     final stage = _latest?.stage ?? _analyzer.stage;
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: _isInitialized && _controller != null && !_isSwitchingCamera
             ? Stack(
@@ -431,16 +432,7 @@ class _ShoulderPressScreenState extends State<ShoulderPressScreen> {
                     right: 0,
                     child: Container(
                       padding: EdgeInsets.all(width * 0.04),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.black.withValues(alpha: 0.7),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
+                      color: Colors.transparent,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -471,16 +463,7 @@ class _ShoulderPressScreenState extends State<ShoulderPressScreen> {
                     right: 0,
                     child: Container(
                       padding: EdgeInsets.all(width * 0.05),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
-                          colors: [
-                            Colors.black.withValues(alpha: 0.85),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
+                      color: Colors.transparent,
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,

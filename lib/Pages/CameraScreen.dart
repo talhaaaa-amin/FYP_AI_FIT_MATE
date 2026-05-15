@@ -83,6 +83,8 @@ class _CameraScreenState extends State<CameraScreen> {
 
   void _toggleCamera() async {
     if (_controller == null || _cameras == null || _cameras!.length < 2) return;
+    
+    if (mounted) setState(() { _isInitialized = false; });
 
     final currentCamera = _controller!.description;
     final newCamera = _cameras!.firstWhere(
@@ -101,7 +103,7 @@ class _CameraScreenState extends State<CameraScreen> {
     await _controller!.initialize();
 
     if (mounted) {
-      setState(() {});
+      setState(() { _isInitialized = true; });
     }
   }
 

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 class SquatAnalysisResult {
   const SquatAnalysisResult({
     required this.reps,
+    required this.improperReps,
     required this.stage,
     required this.status,
     required this.color,
@@ -12,6 +13,7 @@ class SquatAnalysisResult {
   });
 
   final int reps;
+  final int improperReps;
   final String stage;
   final String status;
   final Color color;
@@ -22,13 +24,15 @@ class SquatAnalysisResult {
 
 class SquatAnalyzer {
   int reps = 0;
-  String _stage = 'Stand';
+  int improperReps = 0;
+  String _stage = 'Up';
   List<String> _stateSeq = [];
   bool _incorrectPosture = false;
 
   void reset() {
     reps = 0;
-    _stage = 'Stand';
+    improperReps = 0;
+    _stage = 'Up';
     _stateSeq = [];
     _incorrectPosture = false;
   }
@@ -63,12 +67,13 @@ class SquatAnalyzer {
     }
 
     if (state == 's1') {
-      _stage = "Stand";
+      _stage = "Up";
       if (_stateSeq.length == 3 && !_incorrectPosture) {
         reps++;
         onSpeak("$reps");
         currentStatus = "Good Form";
       } else if (_stateSeq.isNotEmpty) {
+        improperReps++;
         if (!_stateSeq.contains('s3')) {
           currentStatus = "LOWER HIPS";
           currentColor = Colors.red;
@@ -104,12 +109,13 @@ class SquatAnalyzer {
       }
 
       if (currentStatus != "Good Form") {
-        onSpeak(currentStatus.toLowerCase());
+        onSpeak(currentStatus.trim().toLowerCase());
       }
     }
 
     return SquatAnalysisResult(
       reps: reps,
+      improperReps: improperReps,
       stage: _stage,
       status: currentStatus,
       color: currentColor,
@@ -119,4 +125,3 @@ class SquatAnalyzer {
     );
   }
 }
-

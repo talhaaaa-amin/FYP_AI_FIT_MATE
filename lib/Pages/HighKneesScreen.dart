@@ -286,8 +286,8 @@ class _HighKneesScreenState extends State<HighKneesScreen> {
     final rHipPt = Offset(rHip.x, rHip.y);
     final rKneePt = Offset(rKnee.x, rKnee.y);
 
-    double rawLeftAngle = PoseMath.calculateAngle(lShPt, lKneePt, lHipPt);
-    double rawRightAngle = PoseMath.calculateAngle(rShPt, rKneePt, rHipPt);
+    double rawLeftAngle = PoseMath.calculateAngle(lShPt, lHipPt, lKneePt);
+    double rawRightAngle = PoseMath.calculateAngle(rShPt, rHipPt, rKneePt);
 
     final double alpha = 0.4;
     _smoothLeftAngle = _smoothLeftAngle != null
@@ -324,17 +324,14 @@ class _HighKneesScreenState extends State<HighKneesScreen> {
     final midHipPt = Offset((lHip.x + rHip.x) / 2, (lHip.y + rHip.y) / 2);
     final torsoLateralLean = PoseMath.calculateAngle(
       midShPt,
-      Offset(midHipPt.dx, 0),
       midHipPt,
+      Offset(midHipPt.dx, 0),
     );
 
     final midShZ = (lSh.z + rSh.z) / 2.0;
     final midHipZ = (lHip.z + rHip.z) / 2.0;
 
-    final torsoLength = (midHipPt.dy - midShPt.dy).abs();
-    final torsoBackwardLeanZ = torsoLength > 0
-        ? (midShZ - midHipZ) / torsoLength
-        : 0.0;
+    final torsoBackwardLeanZ = midShZ - midHipZ;
 
     return _HighKneesMetrics(
       leftAngle: _smoothLeftAngle!,
@@ -428,7 +425,8 @@ class _HighKneesScreenState extends State<HighKneesScreen> {
     final progress = (1.0 - ((activeAngle - 90) / (170 - 90))).clamp(0.0, 1.0);
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: _isInitialized && _controller != null && !_isSwitchingCamera
             ? Stack(
@@ -495,16 +493,7 @@ class _HighKneesScreenState extends State<HighKneesScreen> {
                     right: 0,
                     child: Container(
                       padding: EdgeInsets.all(width * 0.04),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.black.withValues(alpha: 0.7),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
+                      color: Colors.transparent,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -535,16 +524,7 @@ class _HighKneesScreenState extends State<HighKneesScreen> {
                     right: 0,
                     child: Container(
                       padding: EdgeInsets.all(width * 0.05),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
-                          colors: [
-                            Colors.black.withValues(alpha: 0.85),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
+                      color: Colors.transparent,
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,

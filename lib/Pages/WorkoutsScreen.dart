@@ -304,17 +304,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
               // Gradient Overlay
               Container(
                 height: height * 0.28,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Colors.black.withValues(alpha: 0.7),
-                      Colors.black.withValues(alpha: 0.95),
-                    ],
-                  ),
-                ),
+                color: Colors.transparent,
               ),
               // Content
               Positioned(

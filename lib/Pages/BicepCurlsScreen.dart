@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'dart:math' as math;
+
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +8,8 @@ import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../utils/bicep_curl_analyzer.dart';
+import '../utils/pose_math.dart';
+
 
 class BicepCurlsScreen extends StatefulWidget {
   const BicepCurlsScreen({super.key});
@@ -303,14 +305,7 @@ class _BicepCurlsScreenState extends State<BicepCurlsScreen> {
     final elbowPt = Offset(elbow.x, elbow.y);
     final wristPt = Offset(wrist.x, wrist.y);
 
-    // Calculate angle exactly like python script
-    double radians =
-        math.atan2(wristPt.dy - elbowPt.dy, wristPt.dx - elbowPt.dx) -
-        math.atan2(shoulderPt.dy - elbowPt.dy, shoulderPt.dx - elbowPt.dx);
-    double rawElbowAngle = (radians * 180.0 / math.pi).abs();
-    if (rawElbowAngle > 180.0) {
-      rawElbowAngle = 360.0 - rawElbowAngle;
-    }
+    double rawElbowAngle = PoseMath.calculateAngle(shoulderPt, elbowPt, wristPt);
 
     if (_smoothElbowAngle != null) {
       if ((rawElbowAngle - _smoothElbowAngle!).abs() > 50) {
@@ -336,19 +331,17 @@ class _BicepCurlsScreenState extends State<BicepCurlsScreen> {
     bool badForm = false;
     double currentElbowX = elbow.x;
     if (_lastElbowX != null) {
-      double elbowShift =
-          (currentElbowX - _lastElbowX!).abs() *
-          w; // Use canvas width scaling like openCV
-      // Relaxed badForm elbow shift criteria a bit
+      double elbowShift = (currentElbowX - _lastElbowX!).abs() * w;
       if (elbowShift > 40) {
-        // badForm = true; // Disabled for now as per feedback
+        badForm = true;
       }
     }
     _lastElbowX = currentElbowX;
-
-    // Wrist movement form check disabled to match Python issues reported
-    // double wristMovement = (wrist.x - elbow.x).abs() * w;
-    // badForm = badForm || wristMovement > 120;
+    
+    double wristMovement = (wrist.x - elbow.x).abs() * w;
+    if (wristMovement > 120) {
+      badForm = true;
+    }
 
     return _BicepCurlMetrics(elbowAngle: _smoothElbowAngle!, badForm: badForm);
   }
@@ -437,7 +430,8 @@ class _BicepCurlsScreenState extends State<BicepCurlsScreen> {
     final progress = 1.0 - ((val - 30) / (160 - 30));
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: _isInitialized && _controller != null && !_isSwitchingCamera
             ? Stack(
@@ -505,16 +499,7 @@ class _BicepCurlsScreenState extends State<BicepCurlsScreen> {
                     right: 0,
                     child: Container(
                       padding: EdgeInsets.all(width * 0.04),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.black.withValues(alpha: 0.7),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
+                      color: Colors.transparent,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -545,16 +530,7 @@ class _BicepCurlsScreenState extends State<BicepCurlsScreen> {
                     right: 0,
                     child: Container(
                       padding: EdgeInsets.all(width * 0.05),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
-                          colors: [
-                            Colors.black.withValues(alpha: 0.85),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
+                      color: Colors.transparent,
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -319,7 +319,8 @@ class _PullUpScreenState extends State<PullUpScreen> {
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: _isInitialized && _controller != null && !_isSwitchingCamera
             ? Stack(

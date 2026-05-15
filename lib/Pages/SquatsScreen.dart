@@ -299,18 +299,18 @@ class _SquatsScreenState extends State<SquatsScreen> {
 
     double hipVertAngle = PoseMath.calculateAngle(
       shoulderPt,
-      Offset(hipPt.dx, 0),
       hipPt,
+      Offset(hipPt.dx, 0),
     );
     double kneeVertAngle = PoseMath.calculateAngle(
       hipPt,
-      Offset(kneePt.dx, 0),
       kneePt,
+      Offset(kneePt.dx, 0),
     );
     double ankleVertAngle = PoseMath.calculateAngle(
       kneePt,
-      Offset(anklePt.dx, 0),
       anklePt,
+      Offset(anklePt.dx, 0),
     );
 
     if (_lastHipAngle != null &&
@@ -430,7 +430,8 @@ class _SquatsScreenState extends State<SquatsScreen> {
     final progress = ((kneeAngle - 10) / (90 - 10)).clamp(0.0, 1.0);
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: _isInitialized && _controller != null && !_isSwitchingCamera
             ? Stack(
@@ -500,16 +501,7 @@ class _SquatsScreenState extends State<SquatsScreen> {
                     right: 0,
                     child: Container(
                       padding: EdgeInsets.all(width * 0.04),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.black.withValues(alpha: 0.7),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
+                      color: Colors.transparent,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -540,16 +532,7 @@ class _SquatsScreenState extends State<SquatsScreen> {
                     right: 0,
                     child: Container(
                       padding: EdgeInsets.all(width * 0.05),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
-                          colors: [
-                            Colors.black.withValues(alpha: 0.85),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
+                      color: Colors.transparent,
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,

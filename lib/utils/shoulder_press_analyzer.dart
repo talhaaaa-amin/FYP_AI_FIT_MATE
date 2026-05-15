@@ -6,7 +6,7 @@ class ShoulderPressConfig {
     this.stageDownThreshold = 100, // elbow bent ~90
     this.stageUpThreshold = 150, // arm extended
     this.streakFramesRequired = 3,
-    this.backArchThreshold = 15,
+    this.backArchThreshold = 30,
     this.elbowFlareMin = 60,
     this.elbowFlareMax = 110,
   });
