@@ -73,7 +73,7 @@ class BicepCurlAnalyzer {
     if (badForm) {
       currentStatus = "FIX ELBOW";
       currentColor = Colors.red;
-      onSpeak("Fix your elbow");
+      // onSpeak("Fix your elbow");
     } else if (_stage == "up") {
       currentStatus = "HOLD / DOWN";
     } else {

@@ -329,19 +329,16 @@ class _BicepCurlsScreenState extends State<BicepCurlsScreen> {
     }
 
     bool badForm = false;
+    // Disabled "Fix your elbow" strict detections that were firing incorrectly
     double currentElbowX = elbow.x;
     if (_lastElbowX != null) {
-      double elbowShift = (currentElbowX - _lastElbowX!).abs() * w;
-      if (elbowShift > 40) {
-        badForm = true;
-      }
+      // double elbowShift = (currentElbowX - _lastElbowX!).abs() * w;
+      // if (elbowShift > 40) { badForm = true; } // To aggressive on jitter
     }
     _lastElbowX = currentElbowX;
     
-    double wristMovement = (wrist.x - elbow.x).abs() * w;
-    if (wristMovement > 120) {
-      badForm = true;
-    }
+    // double wristMovement = (wrist.x - elbow.x).abs() * w;
+    // if (wristMovement > 120) { badForm = true; } // Fires on natural curling motion
 
     return _BicepCurlMetrics(elbowAngle: _smoothElbowAngle!, badForm: badForm);
   }
