@@ -1,5 +1,6 @@
 import 'dart:ui' show Size;
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ai_fitmate/main.dart';
@@ -32,6 +33,19 @@ void main() {
     await tester.pumpWidget(const MyApp());
 
     expect(find.text('Getting Started'), findsOneWidget);
+    final firstCard = find
+        .ancestor(
+          of: find.text('Create your account'),
+          matching: find.byType(Container),
+        )
+        .first;
+    final firstCardRect = tester.getRect(firstCard);
+    final firstTitleRect = tester.getRect(find.text('Create your account'));
+    final firstSubtitleRect = tester.getRect(
+      find.text('Sign up to personalize your program.'),
+    );
+    expect(firstTitleRect.bottom, lessThanOrEqualTo(firstCardRect.bottom));
+    expect(firstSubtitleRect.bottom, lessThanOrEqualTo(firstCardRect.bottom));
     expect(tester.takeException(), isNull);
   });
 }
