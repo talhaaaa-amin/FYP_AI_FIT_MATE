@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:ai_fitmate/Pages/Login.dart';
 import 'package:ai_fitmate/Pages/SignUp.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +9,7 @@ class GettingStarted2 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = math.min(MediaQuery.of(context).size.width, 640.0);
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -29,7 +31,7 @@ class GettingStarted2 extends StatelessWidget {
                     Icon(
                       Icons.local_fire_department,
                       color: Color(0xFFCDFF00),
-                      size: screenWidth * 0.07,
+                      size: math.min(screenWidth * 0.07, 40.0),
                     ),
                     SizedBox(width: 6),
                     Text(
@@ -37,7 +39,7 @@ class GettingStarted2 extends StatelessWidget {
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
-                        fontSize: screenWidth * 0.055,
+                        fontSize: math.min(screenWidth * 0.055, 30.0),
                       ),
                     ),
                   ],
@@ -57,7 +59,7 @@ class GettingStarted2 extends StatelessWidget {
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
-                        fontSize: screenWidth * 0.055,
+                        fontSize: math.min(screenWidth * 0.055, 30.0),
                       ),
                     ),
                     SizedBox(height: 6),
@@ -65,7 +67,7 @@ class GettingStarted2 extends StatelessWidget {
                       child: Text(
                         "Your AI-powered fitness companion for smarter workouts, real-time posture correction, and adaptive plans.",
                         style: TextStyle(
-                          fontSize: screenWidth * 0.037,
+                          fontSize: math.min(screenWidth * 0.037, 14.0),
                           color: Colors.grey[400],
                           height: 1.3,
                         ),
@@ -176,7 +178,7 @@ class GettingStarted2 extends StatelessWidget {
                         child: Text(
                           "Continue",
                           style: TextStyle(
-                            fontSize: screenWidth * 0.045,
+                            fontSize: math.min(screenWidth * 0.045, 22.0),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -192,14 +194,15 @@ class GettingStarted2 extends StatelessWidget {
                             (route) => false,
                       );},
                       style: TextButton.styleFrom(
-                        padding: EdgeInsets.symmetric(vertical: 4),
-                        minimumSize: Size(0, 36),
+                        padding: EdgeInsets.zero,
+                        minimumSize: Size(0, 32),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       child: Text(
                         "I already have an account",
                         style: TextStyle(
                           color: Colors.grey[400],
-                          fontSize: screenWidth * 0.038,
+                          fontSize: math.min(screenWidth * 0.038, 18.0),
                         ),
                       ),
                     ),
@@ -220,12 +223,12 @@ class GettingStarted2 extends StatelessWidget {
         required String title,
         required String subtitle,
       }) {
-    final screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = math.min(MediaQuery.of(context).size.width, 640.0);
 
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: screenWidth * 0.035,
-        vertical: screenWidth * 0.03,
+        vertical: math.min(screenWidth * 0.03, 7.0),
       ),
       decoration: BoxDecoration(
         color: Color(0xFF1a1d24),
@@ -237,7 +240,7 @@ class GettingStarted2 extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, color: Colors.white, size: screenWidth * 0.065),
+          Icon(icon, color: Colors.white, size: math.min(screenWidth * 0.065, 28.0)),
           SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -248,7 +251,7 @@ class GettingStarted2 extends StatelessWidget {
                   title,
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: screenWidth * 0.041,
+                    fontSize: math.min(screenWidth * 0.041, 18.0),
                     fontWeight: FontWeight.w600,
                   ),
                   maxLines: 1,
@@ -259,7 +262,7 @@ class GettingStarted2 extends StatelessWidget {
                   subtitle,
                   style: TextStyle(
                     color: Colors.grey[400],
-                    fontSize: screenWidth * 0.033,
+                    fontSize: math.min(screenWidth * 0.033, 14.0),
                     height: 1.25,
                   ),
                   maxLines: 2,
@@ -273,5 +276,3 @@ class GettingStarted2 extends StatelessWidget {
     );
   }
 }
-
-

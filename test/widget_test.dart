@@ -20,4 +20,18 @@ void main() {
     expect(find.text('Continue'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('avoids overflow in a compact browser viewport', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MyApp());
+
+    expect(find.text('Getting Started'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
