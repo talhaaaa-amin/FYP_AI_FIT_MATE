@@ -33,6 +33,7 @@ void main() {
     await tester.pumpWidget(const MyApp());
 
     expect(find.text('Getting Started'), findsOneWidget);
+    expect(tester.getSize(find.byType(Scaffold).first).width, 520);
     final firstCard = find
         .ancestor(
           of: find.text('Create your account'),

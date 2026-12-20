@@ -4,6 +4,7 @@ import 'ProgressScreen.dart';
 import 'AIChatbotScreen.dart';
 import 'MealsScreen.dart';
 import 'WorkoutsScreen.dart';
+import '../theme/theme.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -12,9 +13,11 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateMixin {
+class _MainScreenState extends State<MainScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  final GlobalKey<AIChatbotScreenState> _aiChatbotKey = GlobalKey<AIChatbotScreenState>();
+  final GlobalKey<AIChatbotScreenState> _aiChatbotKey =
+      GlobalKey<AIChatbotScreenState>();
 
   @override
   void initState() {
@@ -31,7 +34,7 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF000000),
+      backgroundColor: FitMateColors.canvas,
       body: TabBarView(
         controller: _tabController,
         children: [
@@ -47,9 +50,9 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
       ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
-          color: Color(0xFF12131A),
+          color: FitMateColors.surface,
           border: Border(
-            top: BorderSide(color: Color(0xFF212229), width: 1),
+            top: BorderSide(color: FitMateColors.border, width: 1),
           ),
         ),
         child: TabBar(
@@ -57,7 +60,7 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
           indicatorColor: const Color(0xFFCDFF00),
           indicatorWeight: 3,
           labelColor: const Color(0xFFCDFF00),
-          unselectedLabelColor: const Color(0xFF8E8E93),
+          unselectedLabelColor: FitMateColors.textMuted,
           labelPadding: const EdgeInsets.symmetric(vertical: 8),
           labelStyle: const TextStyle(
             fontSize: 12,
@@ -68,30 +71,14 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
             fontWeight: FontWeight.w400,
           ),
           tabs: const [
-            Tab(
-              icon: Icon(Icons.home),
-              text: 'Dashboard',
-            ),
-            Tab(
-              icon: Icon(Icons.fitness_center),
-              text: 'Workouts',
-            ),
-            Tab(
-              icon: Icon(Icons.trending_up),
-              text: 'Progress',
-            ),
-            Tab(
-              icon: Icon(Icons.chat_bubble_outline),
-              text: 'AI Chatbot',
-            ),
-            Tab(
-              icon: Icon(Icons.restaurant),
-              text: 'Meals',
-            ),
+            Tab(icon: Icon(Icons.home), text: 'Dashboard'),
+            Tab(icon: Icon(Icons.fitness_center), text: 'Workouts'),
+            Tab(icon: Icon(Icons.trending_up), text: 'Progress'),
+            Tab(icon: Icon(Icons.chat_bubble_outline), text: 'AI Chatbot'),
+            Tab(icon: Icon(Icons.restaurant), text: 'Meals'),
           ],
         ),
       ),
     );
   }
 }
-

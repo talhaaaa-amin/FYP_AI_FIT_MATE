@@ -1,7 +1,6 @@
 import "package:flutter/material.dart";
 import 'CameraScreen.dart';
-
-
+import '../theme/theme.dart';
 
 class HomeScreen extends StatefulWidget {
   final TabController tabController;
@@ -13,14 +12,12 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreen extends State<HomeScreen> {
-
   // Dummy data from backend
   final Map<String, dynamic> userData = {
     'name': 'Alex',
     'greeting': 'Good Morning',
     'message': 'Your adaptive plan is ready. Let\'s crush it!',
-    'profileImage':
-    'lib/images/profilepic.jpeg',
+    'profileImage': 'lib/images/profilepic.jpeg',
     'activeStreak': 7,
     'todayCalories': 1250,
     'caloriesGoal': 2100,
@@ -33,24 +30,21 @@ class _HomeScreen extends State<HomeScreen> {
     {
       'title': 'Endurance Run',
       'subtitle': '30 min • Low Impact',
-      'image':
-      'lib/images/EnduranceRun.jpeg',
+      'image': 'lib/images/EnduranceRun.jpeg',
       'progress': 20,
       'type': 'workout',
     },
     {
       'title': 'Protein Boost Lunch',
       'subtitle': 'Meal Plan • 550 kcal',
-      'image':
-      'lib/images/ProtienBoost.jpeg',
+      'image': 'lib/images/ProtienBoost.jpeg',
       'progress': null,
       'type': 'meal',
     },
     {
       'title': 'Mobility Flow',
       'subtitle': '15 min • Recovery',
-      'image':
-      'lib/images/MobilityFlow.jpeg',
+      'image': 'lib/images/MobilityFlow.jpeg',
       'progress': 0,
       'type': 'workout',
     },
@@ -166,12 +160,9 @@ class _HomeScreen extends State<HomeScreen> {
     return Container(
       padding: EdgeInsets.all(width * 0.05),
       decoration: BoxDecoration(
-        color: const Color(0xFF12131A),
+        color: FitMateColors.surface,
         borderRadius: BorderRadius.circular(width * 0.12),
-        border: Border.all(
-          color: const Color(0xFF212229),
-          width: 1.5,
-        ),
+        border: Border.all(color: FitMateColors.border, width: 1.5),
       ),
       child: Row(
         children: [
@@ -180,7 +171,7 @@ class _HomeScreen extends State<HomeScreen> {
             backgroundColor: Colors.grey[900],
             child: ClipOval(
               child: Image.asset(
-               userData["profileImage"],
+                userData["profileImage"],
                 fit: BoxFit.cover,
                 width: width * 0.16,
                 height: width * 0.16,
@@ -188,7 +179,7 @@ class _HomeScreen extends State<HomeScreen> {
                   return Icon(
                     Icons.fitness_center,
                     size: width * 0.10,
-                    color: Colors.grey[600],
+                    color: FitMateColors.textMuted,
                   );
                 },
               ),
@@ -213,7 +204,7 @@ class _HomeScreen extends State<HomeScreen> {
                   userData['message'],
                   style: TextStyle(
                     fontSize: width * 0.037,
-                    color: const Color(0xFF8E8E93),
+                    color: FitMateColors.textMuted,
                   ),
                 ),
               ],
@@ -233,12 +224,9 @@ class _HomeScreen extends State<HomeScreen> {
             child: Container(
               padding: EdgeInsets.all(width * 0.04),
               decoration: BoxDecoration(
-                color: const Color(0xFF12131A),
+                color: FitMateColors.surface,
                 borderRadius: BorderRadius.circular(width * 0.04),
-                border: Border.all(
-                  color: const Color(0xFF212229),
-                  width: 1.5,
-                ),
+                border: Border.all(color: FitMateColors.border, width: 1.5),
               ),
               child: _buildStatCard(
                 title: 'Active Streak',
@@ -257,12 +245,9 @@ class _HomeScreen extends State<HomeScreen> {
             child: Container(
               padding: EdgeInsets.all(width * 0.04),
               decoration: BoxDecoration(
-                color: const Color(0xFF12131A),
+                color: FitMateColors.surface,
                 borderRadius: BorderRadius.circular(width * 0.04),
-                border: Border.all(
-                  color: const Color(0xFF212229),
-                  width: 1.5,
-                ),
+                border: Border.all(color: FitMateColors.border, width: 1.5),
               ),
               child: _buildStatCard(
                 title: 'Today\nCalories',
@@ -281,12 +266,9 @@ class _HomeScreen extends State<HomeScreen> {
             child: Container(
               padding: EdgeInsets.all(width * 0.04),
               decoration: BoxDecoration(
-                color: const Color(0xFF12131A),
+                color: FitMateColors.surface,
                 borderRadius: BorderRadius.circular(width * 0.04),
-                border: Border.all(
-                  color: const Color(0xFF212229),
-                  width: 1.5,
-                ),
+                border: Border.all(color: FitMateColors.border, width: 1.5),
               ),
               child: _buildStatCard(
                 title: 'Weekly\nMinutes',
@@ -317,7 +299,7 @@ class _HomeScreen extends State<HomeScreen> {
           title,
           style: TextStyle(
             fontSize: width * 0.035,
-            color: const Color(0xFF8E8E93),
+            color: FitMateColors.textMuted,
             height: 1.2,
           ),
           maxLines: 2,
@@ -338,7 +320,7 @@ class _HomeScreen extends State<HomeScreen> {
           subtitle,
           style: TextStyle(
             fontSize: width * 0.03,
-            color: const Color(0xFF8E8E93),
+            color: FitMateColors.textMuted,
             height: 1.2,
           ),
           maxLines: 2,
@@ -348,18 +330,14 @@ class _HomeScreen extends State<HomeScreen> {
     );
   }
 
-
   Widget _buildProgressCard(BuildContext context, double width, double height) {
     final progress = userData['overallProgress'] / 100;
     return Container(
       padding: EdgeInsets.all(width * 0.055),
       decoration: BoxDecoration(
-        color: const Color(0xFF12131A),
+        color: FitMateColors.surface,
         borderRadius: BorderRadius.circular(width * 0.05),
-        border: Border.all(
-          color: const Color(0xFF212229),
-          width: 1.5,
-        ),
+        border: Border.all(color: FitMateColors.border, width: 1.5),
       ),
       child: Row(
         children: [
@@ -380,7 +358,7 @@ class _HomeScreen extends State<HomeScreen> {
                   'Your plan completion',
                   style: TextStyle(
                     fontSize: width * 0.037,
-                    color: const Color(0xFF8E8E93),
+                    color: FitMateColors.textMuted,
                   ),
                 ),
               ],
@@ -429,7 +407,7 @@ class _HomeScreen extends State<HomeScreen> {
           style: TextStyle(
             fontSize: width * 0.045,
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF8E8E93),
+            color: FitMateColors.textMuted,
           ),
         ),
         SizedBox(height: height * 0.02),
@@ -468,7 +446,6 @@ class _HomeScreen extends State<HomeScreen> {
                 onTap: () {
                   // Navigate to AI chatbot tab
                   widget.tabController.animateTo(3);
-
                 },
               ),
             ),
@@ -483,29 +460,20 @@ class _HomeScreen extends State<HomeScreen> {
     required String label,
     required double width,
     required double height,
-    VoidCallback? onTap,  // add callback
+    VoidCallback? onTap, // add callback
   }) {
     return GestureDetector(
       onTap: onTap, // pass the callback
       child: Container(
-        padding: EdgeInsets.symmetric(
-          vertical: height * 0.025,
-        ),
+        padding: EdgeInsets.symmetric(vertical: height * 0.025),
         decoration: BoxDecoration(
-          color: const Color(0xFF12131A),
+          color: FitMateColors.surface,
           borderRadius: BorderRadius.circular(width * 0.04),
-          border: Border.all(
-            color: const Color(0xFF212229),
-            width: 1.5,
-          ),
+          border: Border.all(color: FitMateColors.border, width: 1.5),
         ),
         child: Column(
           children: [
-            Icon(
-              icon,
-              color: Colors.white,
-              size: width * 0.08,
-            ),
+            Icon(icon, color: Colors.white, size: width * 0.08),
             SizedBox(height: height * 0.012),
             Text(
               label,
@@ -523,7 +491,10 @@ class _HomeScreen extends State<HomeScreen> {
   }
 
   Widget _buildRecommendedSection(
-      BuildContext context, double width, double height) {
+    BuildContext context,
+    double width,
+    double height,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -532,7 +503,7 @@ class _HomeScreen extends State<HomeScreen> {
           style: TextStyle(
             fontSize: width * 0.045,
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF8E8E93),
+            color: FitMateColors.textMuted,
           ),
         ),
         SizedBox(height: height * 0.02),
@@ -596,10 +567,7 @@ class _HomeScreen extends State<HomeScreen> {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [
-                Colors.transparent,
-                Color(0xB3000000),
-              ],
+              colors: [Colors.transparent, Color(0xB3000000)],
             ),
           ),
           child: Column(
@@ -646,7 +614,9 @@ class _HomeScreen extends State<HomeScreen> {
                             child: CircularProgressIndicator(
                               value: progress,
                               strokeWidth: width * 0.012,
-                              backgroundColor: Colors.white.withValues(alpha: 0.2),
+                              backgroundColor: Colors.white.withValues(
+                                alpha: 0.2,
+                              ),
                               valueColor: const AlwaysStoppedAnimation<Color>(
                                 Color(0xFFCDFF00),
                               ),
@@ -696,7 +666,7 @@ class _HomeScreen extends State<HomeScreen> {
   }) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF12131A),
+      backgroundColor: FitMateColors.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -718,7 +688,7 @@ class _HomeScreen extends State<HomeScreen> {
                     width: width * 0.12,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF8E8E93),
+                      color: FitMateColors.textMuted,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -736,7 +706,7 @@ class _HomeScreen extends State<HomeScreen> {
                       return Container(
                         width: double.infinity,
                         height: height * 0.25,
-                        color: const Color(0xFF1B1D26),
+                        color: FitMateColors.surfaceRaised,
                         child: Icon(
                           isMeal ? Icons.restaurant : Icons.fitness_center,
                           color: const Color(0xFFCDFF00),
@@ -761,7 +731,7 @@ class _HomeScreen extends State<HomeScreen> {
                   style: TextStyle(
                     fontSize: width * 0.04,
                     fontWeight: FontWeight.w400,
-                    color: const Color(0xFF8E8E93),
+                    color: FitMateColors.textMuted,
                   ),
                 ),
                 SizedBox(height: height * 0.02),
@@ -801,7 +771,7 @@ class _HomeScreen extends State<HomeScreen> {
                   style: TextStyle(
                     fontSize: width * 0.038,
                     fontWeight: FontWeight.w400,
-                    color: const Color(0xFF8E8E93),
+                    color: FitMateColors.textMuted,
                     height: 1.5,
                   ),
                 ),
@@ -881,7 +851,7 @@ class _HomeScreen extends State<HomeScreen> {
           style: TextStyle(
             fontSize: width * 0.032,
             fontWeight: FontWeight.w400,
-            color: const Color(0xFF8E8E93),
+            color: FitMateColors.textMuted,
           ),
         ),
       ],
@@ -893,12 +863,9 @@ class _HomeScreen extends State<HomeScreen> {
       margin: EdgeInsets.only(bottom: 12),
       padding: EdgeInsets.all(width * 0.04),
       decoration: BoxDecoration(
-        color: const Color(0xFF1B1D26),
+        color: FitMateColors.surfaceRaised,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: const Color(0xFF2C2C2E),
-          width: 1,
-        ),
+        border: Border.all(color: const Color(0xFF2C2C2E), width: 1),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -934,7 +901,7 @@ class _HomeScreen extends State<HomeScreen> {
             style: TextStyle(
               fontSize: width * 0.032,
               fontWeight: FontWeight.w400,
-              color: const Color(0xFF8E8E93),
+              color: FitMateColors.textMuted,
             ),
           ),
         ],
@@ -945,16 +912,14 @@ class _HomeScreen extends State<HomeScreen> {
   void _showNotifications(double width, double height) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF12131A),
+      backgroundColor: FitMateColors.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (context) => Container(
         padding: EdgeInsets.all(width * 0.05),
-        constraints: BoxConstraints(
-          maxHeight: height * 0.7,
-        ),
+        constraints: BoxConstraints(maxHeight: height * 0.7),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -964,7 +929,7 @@ class _HomeScreen extends State<HomeScreen> {
                 width: width * 0.12,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF8E8E93),
+                  color: FitMateColors.textMuted,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -1040,10 +1005,12 @@ class _HomeScreen extends State<HomeScreen> {
       margin: EdgeInsets.only(bottom: height * 0.015),
       padding: EdgeInsets.all(width * 0.04),
       decoration: BoxDecoration(
-        color: isUnread ? const Color(0xFF1B1D26) : const Color(0xFF12131A),
+        color: isUnread ? FitMateColors.surfaceRaised : FitMateColors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isUnread ? const Color(0xFFCDFF00).withValues(alpha: 0.3) : const Color(0xFF2C2C2E),
+          color: isUnread
+              ? const Color(0xFFCDFF00).withValues(alpha: 0.3)
+              : const Color(0xFF2C2C2E),
           width: 1,
         ),
       ),
@@ -1098,7 +1065,7 @@ class _HomeScreen extends State<HomeScreen> {
                   style: TextStyle(
                     fontSize: width * 0.035,
                     fontWeight: FontWeight.w400,
-                    color: const Color(0xFF8E8E93),
+                    color: FitMateColors.textMuted,
                   ),
                 ),
                 SizedBox(height: height * 0.005),
@@ -1107,7 +1074,7 @@ class _HomeScreen extends State<HomeScreen> {
                   style: TextStyle(
                     fontSize: width * 0.03,
                     fontWeight: FontWeight.w400,
-                    color: const Color(0xFF8E8E93),
+                    color: FitMateColors.textMuted,
                   ),
                 ),
               ],
@@ -1124,7 +1091,7 @@ class _HomeScreen extends State<HomeScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF12131A),
+      backgroundColor: FitMateColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -1138,7 +1105,7 @@ class _HomeScreen extends State<HomeScreen> {
                 width: width * 0.12,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF8E8E93),
+                  color: FitMateColors.textMuted,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -1159,7 +1126,7 @@ class _HomeScreen extends State<HomeScreen> {
               style: TextStyle(
                 fontSize: width * 0.038,
                 fontWeight: FontWeight.w400,
-                color: const Color(0xFF8E8E93),
+                color: FitMateColors.textMuted,
               ),
             ),
             SizedBox(height: height * 0.03),
@@ -1173,7 +1140,7 @@ class _HomeScreen extends State<HomeScreen> {
                     child: Container(
                       padding: EdgeInsets.symmetric(vertical: height * 0.018),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1B1D26),
+                        color: FitMateColors.surfaceRaised,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: const Color(0xFF2C2C2E),
@@ -1201,9 +1168,8 @@ class _HomeScreen extends State<HomeScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => CameraScreen(
-                            workoutName: 'Workout Session',
-                          ),
+                          builder: (context) =>
+                              CameraScreen(workoutName: 'Workout Session'),
                         ),
                       );
                     },
@@ -1246,4 +1212,3 @@ class _HomeScreen extends State<HomeScreen> {
     );
   }
 }
-

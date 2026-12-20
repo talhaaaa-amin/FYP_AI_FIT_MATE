@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:ai_fitmate/Pages/Login.dart';
 import 'package:ai_fitmate/Pages/SignUp.dart';
 import 'package:flutter/material.dart';
+import 'package:ai_fitmate/theme/theme.dart';
 
 class GettingStarted2 extends StatelessWidget {
   const GettingStarted2({super.key});
@@ -12,7 +13,7 @@ class GettingStarted2 extends StatelessWidget {
     final screenWidth = math.min(MediaQuery.of(context).size.width, 640.0);
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: FitMateColors.canvas,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(
@@ -54,7 +55,7 @@ class GettingStarted2 extends StatelessWidget {
                 "Your AI-powered fitness companion for smarter workouts, real-time posture correction, and adaptive plans.",
                 style: TextStyle(
                   fontSize: math.min(screenWidth * 0.037, 14.0),
-                  color: Colors.grey[400],
+                  color: FitMateColors.textSecondary,
                   height: 1.3,
                 ),
                 maxLines: 3,
@@ -82,7 +83,7 @@ class GettingStarted2 extends StatelessWidget {
                         child: Icon(
                           Icons.fitness_center,
                           size: 48,
-                          color: Colors.grey[600],
+                          color: FitMateColors.textMuted,
                         ),
                       );
                     },
@@ -150,7 +151,7 @@ class GettingStarted2 extends StatelessWidget {
                   child: Text(
                     "I already have an account",
                     style: TextStyle(
-                      color: Colors.grey[400],
+                      color: FitMateColors.textSecondary,
                       fontSize: math.min(screenWidth * 0.038, 18.0),
                     ),
                   ),
@@ -177,9 +178,9 @@ class GettingStarted2 extends StatelessWidget {
         vertical: math.min(screenWidth * 0.03, 7.0),
       ),
       decoration: BoxDecoration(
-        color: Color(0xFF1a1d24),
+        color: FitMateColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Color(0xFF2a2d34), width: 1),
+        border: Border.all(color: FitMateColors.border, width: 1),
       ),
       child: Row(
         children: [
@@ -208,7 +209,7 @@ class GettingStarted2 extends StatelessWidget {
                 Text(
                   subtitle,
                   style: TextStyle(
-                    color: Colors.grey[400],
+                    color: FitMateColors.textSecondary,
                     fontSize: math.min(screenWidth * 0.033, 14.0),
                     height: 1.25,
                   ),

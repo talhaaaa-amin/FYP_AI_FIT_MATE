@@ -1,13 +1,7 @@
-// ignore_for_file: unused_import
-
 import 'package:ai_fitmate/Pages/GettingStarted2.dart';
-import 'package:ai_fitmate/Pages/MainScreen.dart';
-import 'package:ai_fitmate/Pages/Login.dart';
 import 'package:ai_fitmate/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
-import 'Pages/GettingStarted.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,7 +10,6 @@ void main() {
     DeviceOrientation.portraitDown,
   ]).then((value) => runApp(const MyApp()));
 }
-
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -27,10 +20,26 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: darkMode,
       home: const GettingStarted2(),
+      builder: (context, child) {
+        final media = MediaQuery.of(context);
+        final appWidth = media.size.width.clamp(0.0, 520.0).toDouble();
+
+        return ColoredBox(
+          color: FitMateColors.canvas,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: MediaQuery(
+                data: media.copyWith(size: Size(appWidth, media.size.height)),
+                child: child ?? const SizedBox.shrink(),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
-
 
 //
 //
@@ -63,7 +72,6 @@ class MyApp extends StatelessWidget {
 //     );
 //   }
 // }
-
 
 // class MyApp extends StatelessWidget {
 //   const MyApp({super.key});
