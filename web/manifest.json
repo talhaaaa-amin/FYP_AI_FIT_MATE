@@ -1,11 +1,11 @@
 {
-    "name": "ai_fitmate",
-    "short_name": "ai_fitmate",
+    "name": "AI FitMate",
+    "short_name": "FitMate",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#000000",
+    "theme_color": "#CDFF00",
+    "description": "A fitness companion for guided workouts, form feedback, meal planning, and progress tracking.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

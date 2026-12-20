@@ -1,16 +1,37 @@
-# ai_fitmate
+# AI FitMate
 
-A new Flutter project.
+AI FitMate is a Flutter fitness companion focused on guided workouts, exercise-form feedback, meal planning, and progress tracking.
 
-## Getting Started
+## Web demo
 
-This project is a starting point for a Flutter application.
+The browser demo is published with GitHub Pages:
 
-A few resources to get you started if this is your first Flutter project:
+<https://talhaaaa-amin.github.io/FYP_AI_FIT_MATE/>
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+It showcases the app interface. Camera-based posture analysis and account-related features may require device and backend support that is not included in this web preview.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Features
+
+- Workout screens for supported exercises
+- Camera-based pose and form analysis
+- Meal-planning and progress views
+- Fitness chatbot interface
+
+## Run locally
+
+Requires Flutter 3.47.2 or newer.
+
+```bash
+flutter pub get
+flutter run
+```
+
+To build the web version locally:
+
+```bash
+flutter build web --release
+```
+
+## Project status
+
+This is an evolving application prototype. Some screens and integrations depend on services or device capabilities that are not configured in the public web demo.

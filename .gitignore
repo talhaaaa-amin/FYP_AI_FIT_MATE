@@ -1,6 +1,5 @@
 # Miscellaneous
 *.class
-*.lock
 *.log
 *.pyc
 *.swp
@@ -110,6 +109,18 @@ unlinked_spec.ds
 
 # Coverage
 coverage/
+
+# User recordings and packaged app builds
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.m4v
+*.mp3
+*.wav
+*.apk
+*.zip
 
 # Symbols
 app.*.symbols
